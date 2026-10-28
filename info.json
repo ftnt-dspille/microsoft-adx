@@ -1,0 +1,520 @@
+{
+  "name": "microsoft-adx",
+  "label": "Microsoft Azure Data Explorer",
+  "version": "1.0.0",
+  "description": "Microsoft Azure Data Explorer (Kusto) connector. Runs KQL queries and management commands against a cluster through the Kusto REST API, streams inline data into tables, inspects databases, tables and schemas, and can call any REST endpoint on the cluster. Authenticates with a Microsoft Entra ID app registration (client credentials: tenant ID, client ID, client secret); grant the app Database User (or higher) rights on the target databases. Operations: execute KQL query, execute management command, ingest inline data (CSV, JSON, TSV and other text formats), list databases, list tables, get table schema, and execute API request: any /v1/rest endpoint on the configured cluster, so new REST capabilities are usable without a connector update.",
+  "publisher": "Fortinet",
+  "category": "Analytics and SIEM",
+  "cs_compatible": true,
+  "cs_approved": false,
+  "icon_small_name": "adx_small.png",
+  "icon_large_name": "adx_large.png",
+  "configuration": {
+    "fields": [
+      {
+        "name": "cluster_url",
+        "title": "Cluster URL",
+        "type": "text",
+        "editable": true,
+        "visible": true,
+        "required": true,
+        "placeholder": "e.g. https://mycluster.kusto.windows.net",
+        "description": "HTTPS URL of the Azure Data Explorer cluster, for example https://mycluster.francecentral.kusto.windows.net.",
+        "isOnChange": false,
+        "onchange": {}
+      },
+      {
+        "name": "tenant_id",
+        "title": "Tenant ID",
+        "type": "text",
+        "editable": true,
+        "visible": true,
+        "required": true,
+        "placeholder": "e.g. 00000000-0000-0000-0000-000000000000",
+        "description": "Microsoft Entra ID tenant (directory) ID the app registration lives in.",
+        "isOnChange": false,
+        "onchange": {}
+      },
+      {
+        "name": "client_id",
+        "title": "Client ID",
+        "type": "text",
+        "editable": true,
+        "visible": true,
+        "required": true,
+        "description": "Application (client) ID of the Entra ID app registration used for authentication.",
+        "isOnChange": false,
+        "onchange": {}
+      },
+      {
+        "name": "client_secret",
+        "title": "Client Secret",
+        "type": "password",
+        "editable": true,
+        "visible": true,
+        "required": true,
+        "description": "Client secret of the app registration. Grant only the databases your playbooks use; Database User is enough for queries and streaming ingestion.",
+        "isOnChange": false,
+        "onchange": {}
+      },
+      {
+        "name": "default_database",
+        "title": "Default Database",
+        "type": "text",
+        "editable": true,
+        "visible": true,
+        "required": false,
+        "description": "(Optional) Database used by operations that omit the database parameter.",
+        "isOnChange": false,
+        "onchange": {}
+      },
+      {
+        "name": "authority_host",
+        "title": "Authority Host",
+        "type": "text",
+        "editable": true,
+        "visible": true,
+        "required": false,
+        "placeholder": "e.g. https://login.microsoftonline.us",
+        "description": "(Optional) Microsoft Entra ID authority host. Leave empty for the global cloud (https://login.microsoftonline.com); sovereign clouds set their own, for example https://login.microsoftonline.us.",
+        "isOnChange": false,
+        "onchange": {}
+      },
+      {
+        "name": "verify_ssl",
+        "title": "Verify SSL",
+        "type": "checkbox",
+        "editable": true,
+        "visible": true,
+        "required": false,
+        "value": true,
+        "description": "Specifies whether the SSL certificate of the cluster is to be verified. Uncheck for self-signed certificates (private clusters).",
+        "isOnChange": false,
+        "onchange": {}
+      },
+      {
+        "name": "timeout",
+        "title": "Request Timeout (seconds)",
+        "type": "text",
+        "editable": true,
+        "visible": true,
+        "required": false,
+        "value": "30",
+        "description": "Per-request timeout in seconds applied to every Kusto HTTP call.",
+        "isOnChange": false,
+        "onchange": {}
+      }
+    ]
+  },
+  "operations": [
+    {
+      "operation": "health_check",
+      "title": "Health Check",
+      "description": "Verify connectivity: acquire an access token for the cluster and run the trivial query print One=1.",
+      "enabled": true,
+      "annotation": "health_check",
+      "category": "investigation",
+      "parameters": [],
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "connected": {
+            "type": "boolean"
+          },
+          "cluster": {
+            "type": "string"
+          },
+          "database": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "operation": "execute_query",
+      "title": "Execute KQL Query",
+      "description": "Run a KQL query against the cluster (POST /v1/rest/query). Returns every result table with columns, rows and records, plus the first result table as primary for direct consumption in playbooks.",
+      "enabled": true,
+      "annotation": "execute_query",
+      "category": "investigation",
+      "parameters": [
+        {
+          "title": "Query (KQL)",
+          "type": "text",
+          "name": "query",
+          "placeholder": "e.g. MyTable | where Timestamp > ago(1h) | take 10",
+          "description": "The KQL query text to execute.",
+          "required": true,
+          "editable": true,
+          "visible": true
+        },
+        {
+          "title": "Database",
+          "type": "text",
+          "name": "database",
+          "description": "(Optional) Target database. Defaults to the Default Database configuration field.",
+          "required": false,
+          "editable": true,
+          "visible": true
+        },
+        {
+          "title": "Request Properties (JSON)",
+          "type": "json",
+          "name": "request_properties",
+          "description": "(Optional) Kusto request properties, for example {\"Options\": {\"queryconsistency\": \"strongconsistency\"}, \"timeout\": \"00:01:00\"}.",
+          "required": false,
+          "editable": true,
+          "visible": true
+        }
+      ],
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "tables": {
+            "type": "array"
+          },
+          "primary": {
+            "type": "object"
+          },
+          "row_count": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "operation": "execute_management_command",
+      "title": "Execute Management Command",
+      "description": "Run a Kusto management (control) command such as .show, .create or .alter against the cluster (POST /v1/rest/mgmt). Result parsing is the same as Execute KQL Query.",
+      "enabled": true,
+      "annotation": "execute_management_command",
+      "category": "containment",
+      "parameters": [
+        {
+          "title": "Command",
+          "type": "text",
+          "name": "command",
+          "placeholder": "e.g. .show tables",
+          "description": "The management command to execute.",
+          "required": true,
+          "editable": true,
+          "visible": true
+        },
+        {
+          "title": "Database",
+          "type": "text",
+          "name": "database",
+          "description": "(Optional) Database context for the command; some commands require it.",
+          "required": false,
+          "editable": true,
+          "visible": true
+        },
+        {
+          "title": "Request Properties (JSON)",
+          "type": "json",
+          "name": "request_properties",
+          "description": "(Optional) Kusto request properties.",
+          "required": false,
+          "editable": true,
+          "visible": true
+        }
+      ],
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "tables": {
+            "type": "array"
+          },
+          "primary": {
+            "type": "object"
+          },
+          "row_count": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "operation": "ingest_inline",
+      "title": "Ingest Inline Data",
+      "description": "Stream inline text data into a table (POST /v1/rest/ingest). The data travels in the request body, so this suits playbook-sized batches; use queued ingestion for bulk loads. Returns the ingestion status.",
+      "enabled": true,
+      "annotation": "ingest_inline",
+      "category": "containment",
+      "parameters": [
+        {
+          "title": "Database",
+          "type": "text",
+          "name": "database",
+          "description": "Target database. Defaults to the Default Database configuration field.",
+          "required": false,
+          "editable": true,
+          "visible": true
+        },
+        {
+          "title": "Table",
+          "type": "text",
+          "name": "table",
+          "placeholder": "e.g. AlertsRaw",
+          "description": "Target table in the database.",
+          "required": true,
+          "editable": true,
+          "visible": true
+        },
+        {
+          "title": "Data",
+          "type": "text",
+          "name": "data",
+          "description": "The data to ingest, in the chosen format. For JSON use one JSON document per line (JSON format) or one whole document (MULTILINEJSON).",
+          "required": true,
+          "editable": true,
+          "visible": true
+        },
+        {
+          "title": "Data Format",
+          "type": "select",
+          "name": "data_format",
+          "description": "Format of the data. Default CSV.",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "options": [
+            "CSV",
+            "CSV23",
+            "JSON",
+            "MULTILINEJSON",
+            "TSV",
+            "SCSV",
+            "SOHSV",
+            "TXT"
+          ],
+          "value": "CSV"
+        },
+        {
+          "title": "Mapping Name",
+          "type": "text",
+          "name": "mapping_name",
+          "description": "(Optional) Pre-created ingestion mapping reference on the table.",
+          "required": false,
+          "editable": true,
+          "visible": true
+        },
+        {
+          "title": "Tags",
+          "type": "text",
+          "name": "tags",
+          "description": "(Optional) Extent tags for the ingested data, as a JSON array or comma-separated text.",
+          "required": false,
+          "editable": true,
+          "visible": true
+        }
+      ],
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ingestion_status": {
+            "type": "string"
+          },
+          "operation_id": {
+            "type": "string"
+          },
+          "database": {
+            "type": "string"
+          },
+          "table": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "operation": "list_databases",
+      "title": "List Databases",
+      "description": "List the databases the app can see on the cluster (.show databases).",
+      "enabled": true,
+      "annotation": "list_databases",
+      "category": "investigation",
+      "parameters": [],
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "databases": {
+            "type": "array"
+          },
+          "count": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    {
+      "operation": "list_tables",
+      "title": "List Tables",
+      "description": "List the tables of a database (.show tables), optionally only one named table.",
+      "enabled": true,
+      "annotation": "list_tables",
+      "category": "investigation",
+      "parameters": [
+        {
+          "title": "Database",
+          "type": "text",
+          "name": "database",
+          "description": "(Optional) Database to inspect. Defaults to the Default Database configuration field.",
+          "required": false,
+          "editable": true,
+          "visible": true
+        },
+        {
+          "title": "Table",
+          "type": "text",
+          "name": "table",
+          "description": "(Optional) Restrict the listing to this table.",
+          "required": false,
+          "editable": true,
+          "visible": true
+        }
+      ],
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "tables": {
+            "type": "array"
+          },
+          "count": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    {
+      "operation": "get_table_schema",
+      "title": "Get Table Schema",
+      "description": "Get a table's columns and their CSL types (.show table <table> cslschema).",
+      "enabled": true,
+      "annotation": "get_table_schema",
+      "category": "investigation",
+      "parameters": [
+        {
+          "title": "Table",
+          "type": "text",
+          "name": "table",
+          "placeholder": "e.g. AlertsRaw",
+          "description": "Table whose schema is returned.",
+          "required": true,
+          "editable": true,
+          "visible": true
+        },
+        {
+          "title": "Database",
+          "type": "text",
+          "name": "database",
+          "description": "(Optional) Database containing the table. Defaults to the Default Database configuration field.",
+          "required": false,
+          "editable": true,
+          "visible": true
+        }
+      ],
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "table": {
+            "type": "string"
+          },
+          "columns": {
+            "type": "object"
+          },
+          "column_order": {
+            "type": "array"
+          }
+        }
+      }
+    },
+    {
+      "operation": "execute_api_request",
+      "title": "Execute API Request",
+      "description": "Calls any REST endpoint on the configured cluster with the connector's access token, for example /v1/rest/query, /v1/rest/mgmt or /v1/admin/... A full URL is refused so the token only ever goes to the configured cluster. Kusto table responses are parsed like the dedicated operations.",
+      "enabled": true,
+      "annotation": "execute_api_request",
+      "category": "miscellaneous",
+      "parameters": [
+        {
+          "title": "Endpoint",
+          "type": "text",
+          "name": "endpoint",
+          "placeholder": "e.g. /v1/rest/query",
+          "description": "Path on the cluster, for example /v1/rest/query or /v1/rest/mgmt.",
+          "required": true,
+          "editable": true,
+          "visible": true
+        },
+        {
+          "title": "Method",
+          "type": "select",
+          "name": "method",
+          "description": "HTTP method. Defaults to GET.",
+          "required": false,
+          "editable": true,
+          "visible": true,
+          "options": [
+            "GET",
+            "POST",
+            "PUT",
+            "PATCH",
+            "DELETE"
+          ],
+          "value": "GET"
+        },
+        {
+          "title": "Query Parameters",
+          "type": "json",
+          "name": "query_params",
+          "description": "(Optional) JSON object of query string parameters, for example {\"csl\": \"print 1\", \"db\": \"Samples\"}.",
+          "required": false,
+          "editable": true,
+          "visible": true
+        },
+        {
+          "title": "Request Body",
+          "type": "json",
+          "name": "request_body",
+          "description": "(Optional) JSON body sent with POST, PUT and PATCH.",
+          "required": false,
+          "editable": true,
+          "visible": true
+        },
+        {
+          "title": "Extra Headers",
+          "type": "json",
+          "name": "extra_headers",
+          "description": "(Optional) JSON object of extra request headers, for example {\"x-ms-app\": \"FortiSOAR\"}.",
+          "required": false,
+          "editable": true,
+          "visible": true
+        }
+      ],
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "object"
+          },
+          "tables": {
+            "type": "array"
+          },
+          "primary": {
+            "type": "object"
+          },
+          "response": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  ]
+}
