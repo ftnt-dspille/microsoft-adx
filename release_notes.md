@@ -1,5 +1,9 @@
 # Release notes
 
+## 2.0.0
+
+- Renamed the connector to `microsoft-adx-v2` (label "Microsoft Azure Data Explorer v2"). It was `microsoft-adx`. Install `microsoft-adx-v2` alongside `microsoft-adx`: this is a separate connector, not an upgrade in place, and `microsoft-adx` and its configurations are left as they are.
+
 ## 1.0.0
 
 Initial release.

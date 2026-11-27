@@ -2,7 +2,7 @@ from connectors.core.connector import Connector, get_logger
 
 from .operations import _check_health, operations
 
-logger = get_logger('microsoft-adx')
+logger = get_logger('microsoft-adx-v2')
 
 
 class MicrosoftADX(Connector):

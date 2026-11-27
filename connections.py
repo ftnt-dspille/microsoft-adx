@@ -30,7 +30,7 @@ import requests
 
 from connectors.core.connector import ConnectorError, get_logger
 
-logger = get_logger('microsoft-adx')
+logger = get_logger('microsoft-adx-v2')
 
 DEFAULT_TIMEOUT = 30
 _TOKEN_REFRESH_MARGIN = 60  # seconds before expiry a cached token is stale
@@ -249,7 +249,7 @@ class ADXClient:
             'Authorization': 'Bearer {0}'.format(self.get_token()),
             'Accept': 'application/json',
             'Content-Type': 'application/json; charset=utf-8',
-            'x-ms-client-request-id': '{0};{1}'.format('fortisoar-microsoft-adx', uuid.uuid4()),
+            'x-ms-client-request-id': '{0};{1}'.format('fortisoar-microsoft-adx-v2', uuid.uuid4()),
         }
 
     def request(self, method: str, endpoint: str, query_params: dict = None,

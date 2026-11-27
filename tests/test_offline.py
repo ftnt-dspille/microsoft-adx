@@ -16,7 +16,7 @@ def test_info_json_and_operations_agree():
     info = json.loads((CONNECTOR_DIR / 'info.json').read_text())
     declared = {op['operation'] for op in info['operations']}
     assert declared == set(operations), 'info.json and operations.py disagree'
-    assert info['name'] == 'microsoft-adx'
+    assert info['name'] == 'microsoft-adx-v2'
 
 
 def test_client_boundary_methods_exist():

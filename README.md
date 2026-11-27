@@ -56,6 +56,6 @@ normalization, and the endpoint guards of execute_api_request.
 
 ## Packaging
 
-`scripts/package.sh` builds `dist/microsoft-adx-<version>.tgz` (single
-top-level `microsoft-adx/` directory). Prefers git-tracked files, falls back
+`scripts/package.sh` builds `dist/microsoft-adx-v2-<version>.tgz` (single
+top-level `microsoft-adx-v2/` directory). Prefers git-tracked files, falls back
 to the working tree excluding tests / scripts / dist / caches.
