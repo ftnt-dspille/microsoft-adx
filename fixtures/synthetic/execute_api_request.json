@@ -1,0 +1,47 @@
+{
+  "tables": [
+    {
+      "name": "PrimaryResult",
+      "index": 0,
+      "columns": [
+        "One"
+      ],
+      "column_types": [
+        "int"
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ],
+      "records": [
+        {
+          "One": 1
+        }
+      ]
+    }
+  ],
+  "primary": {
+    "name": "PrimaryResult",
+    "index": 0,
+    "columns": [
+      "One"
+    ],
+    "column_types": [
+      "int"
+    ],
+    "rows": [
+      [
+        1
+      ]
+    ],
+    "records": [
+      {
+        "One": 1
+      }
+    ]
+  },
+  "row_count": 1,
+  "status": {},
+  "endpoint": "/v1/rest/query"
+}

@@ -48,7 +48,13 @@ Operations:
 
 ```
 pytest tests/test_offline.py     # loopback FakeKusto, no network
+pytest tests                     # adds the coverage gate (models, mocks, error mocks, offline calls)
 ```
+
+The lab has no ADX cluster, so success mocks (`fixtures/synthetic/`) are shaped
+from the Kusto REST response format and labelled in `fixtures/registry.py`. The
+401 error mocks (`fixtures/live/`) are live: Entra ID refused a wrong client
+secret before any cluster call. `tools/capture_adx.py` captures them.
 
 The suite covers query/mgmt/ingest parsing, token caching (one token request
 serves several operations), the v2-to-v1 token endpoint fallback, error

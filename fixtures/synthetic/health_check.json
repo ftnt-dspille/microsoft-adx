@@ -1,0 +1,6 @@
+{
+  "connected": true,
+  "cluster": "https://contoso.kusto.windows.net",
+  "database": "SampleDB",
+  "row_count": 1
+}

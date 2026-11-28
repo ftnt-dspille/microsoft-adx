@@ -106,6 +106,14 @@ def test_list_databases_skips_status_table(config):
     assert result['count'] == 2
 
 
+def test_management_command_runs_on_mgmt_endpoint(config, fake):
+    from adx.operations import execute_management_command
+    result = execute_management_command(config, {'command': '.show tables'})
+    assert result['csl'] == '.show tables'
+    assert result['row_count'] >= 1
+    assert result['primary']['records'], 'management results carry records'
+
+
 def test_list_tables(config):
     from adx.operations import list_tables
     result = list_tables(config, {})

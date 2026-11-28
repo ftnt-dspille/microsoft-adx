@@ -1,0 +1,11 @@
+{
+  "table": "SampleTable",
+  "columns": {
+    "Timestamp": "datetime",
+    "Message": "string"
+  },
+  "column_order": [
+    "Timestamp",
+    "Message"
+  ]
+}
