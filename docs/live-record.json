@@ -1,0 +1,80 @@
+{
+  "connector": "microsoft-adx-v2",
+  "version": "3.0.1",
+  "ops": [
+    {
+      "op": "health_check",
+      "version": "3.0.1",
+      "status": "blocked",
+      "reason": "ADX is not live-verifiable on this tenant (no cluster, no configuration on the box): the live call with no configuration returned: INTEGRATION-12: Could not find a connector configuration matching the given configuration id or name"
+    },
+    {
+      "op": "execute_query",
+      "version": "3.0.1",
+      "status": "blocked",
+      "reason": "ADX is not live-verifiable on this tenant (no cluster, no configuration on the box): the live call with no configuration returned: INTEGRATION-12: Could not find a connector configuration matching the given configuration id or name"
+    },
+    {
+      "op": "execute_management_command",
+      "version": "3.0.1",
+      "status": "blocked",
+      "reason": "ADX is not live-verifiable on this tenant (no cluster, no configuration on the box): the live call with no configuration returned: INTEGRATION-12: Could not find a connector configuration matching the given configuration id or name"
+    },
+    {
+      "op": "ingest_inline",
+      "version": "3.0.1",
+      "status": "blocked",
+      "reason": "ADX is not live-verifiable on this tenant (no cluster, no configuration on the box): the live call with no configuration returned: INTEGRATION-12: Could not find a connector configuration matching the given configuration id or name"
+    },
+    {
+      "op": "list_databases",
+      "version": "3.0.1",
+      "status": "blocked",
+      "reason": "ADX is not live-verifiable on this tenant (no cluster, no configuration on the box): the live call with no configuration returned: INTEGRATION-12: Could not find a connector configuration matching the given configuration id or name"
+    },
+    {
+      "op": "list_tables",
+      "version": "3.0.1",
+      "status": "blocked",
+      "reason": "ADX is not live-verifiable on this tenant (no cluster, no configuration on the box): the live call with no configuration returned: INTEGRATION-12: Could not find a connector configuration matching the given configuration id or name"
+    },
+    {
+      "op": "get_table_schema",
+      "version": "3.0.1",
+      "status": "blocked",
+      "reason": "ADX is not live-verifiable on this tenant (no cluster, no configuration on the box): the live call with no configuration returned: INTEGRATION-12: Could not find a connector configuration matching the given configuration id or name"
+    },
+    {
+      "op": "execute_api_request",
+      "version": "3.0.1",
+      "status": "blocked",
+      "reason": "ADX is not live-verifiable on this tenant (no cluster, no configuration on the box): the live call with no configuration returned: INTEGRATION-12: Could not find a connector configuration matching the given configuration id or name"
+    },
+    {
+      "op": "get_database_options",
+      "version": "3.0.1",
+      "status": "blocked",
+      "reason": "ADX is not live-verifiable on this tenant (no cluster, no configuration on the box): the live call with no configuration returned: INTEGRATION-12: Could not find a connector configuration matching the given configuration id or name"
+    },
+    {
+      "op": "get_table_options",
+      "version": "3.0.1",
+      "status": "blocked",
+      "reason": "ADX is not live-verifiable on this tenant (no cluster, no configuration on the box): the live call with no configuration returned: INTEGRATION-12: Could not find a connector configuration matching the given configuration id or name"
+    }
+  ],
+  "branches": [
+    {
+      "playbook": "ADX Table Health Check",
+      "status": "unreachable",
+      "run_pk": "499999",
+      "reason": "ADX is not live-verifiable on this tenant (no cluster, no configuration on the box): run failed at step List Tables: {\"Error message\": \"\\n INTEGRATION-12: Could not find a connector configuration matching the given configuration id or name"
+    },
+    {
+      "playbook": "ADX Query Triage",
+      "status": "unreachable",
+      "run_pk": "500009",
+      "reason": "ADX is not live-verifiable on this tenant (no cluster, no configuration on the box): run failed at step Run Query: {\"Error message\": \"\\n INTEGRATION-12: Could not find a connector configuration matching the given configuration id or name"
+    }
+  ]
+}
