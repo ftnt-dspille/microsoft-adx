@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Any, Literal, Optional, Union
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 
 class _Model(BaseModel):
@@ -45,6 +45,10 @@ class IngestInlineInput(_Model):
 class ListTablesInput(_Model):
     database: Optional[str] = None
     table: Optional[str] = None
+
+
+class OptionsNoInput(_Model):
+    """Picker operations: the form sends the sibling values (for example the database); none are needed."""
 
 
 class GetTableSchemaInput(_Model):
@@ -96,6 +100,10 @@ class IngestOutput(_Model):
     raw: dict[str, Any] = {}
 
 
+class OptionList(RootModel[list[str]]):
+    """Picker operations: plain names for a dropdown."""
+
+
 class DatabasesOutput(_Model):
     databases: list[str]
     count: int
@@ -130,4 +138,6 @@ OPERATION_MODELS: dict[str, tuple[type[BaseModel], type[BaseModel]]] = {
     "list_tables": (ListTablesInput, TablesListOutput),
     "get_table_schema": (GetTableSchemaInput, TableSchemaOutput),
     "execute_api_request": (ApiRequestInput, ApiRequestOutput),
+    "get_database_options": (OptionsNoInput, OptionList),
+    "get_table_options": (OptionsNoInput, OptionList),
 }

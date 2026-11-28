@@ -1,7 +1,7 @@
 {
   "name": "microsoft-adx-v2",
   "label": "Microsoft Azure Data Explorer v2",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "Microsoft Azure Data Explorer (Kusto) connector. Runs KQL queries and management commands against a cluster through the Kusto REST API, streams inline data into tables, inspects databases, tables and schemas, and can call any REST endpoint on the cluster. Authenticates with a Microsoft Entra ID app registration (client credentials: tenant ID, client ID, client secret); grant the app Database User (or higher) rights on the target databases. Operations: execute KQL query, execute management command, ingest inline data (CSV, JSON, TSV and other text formats), list databases, list tables, get table schema, and execute API request: any /v1/rest endpoint on the configured cluster, so new REST capabilities are usable without a connector update.",
   "publisher": "Fortinet",
   "category": "Analytics and SIEM",
@@ -140,22 +140,26 @@
       "parameters": [
         {
           "title": "Query (KQL)",
-          "type": "text",
+          "type": "textarea",
           "name": "query",
           "placeholder": "e.g. MyTable | where Timestamp > ago(1h) | take 10",
-          "description": "The KQL query text to execute.",
+          "description": "KQL query to run, for example AlertsRaw | take 10.",
           "required": true,
           "editable": true,
-          "visible": true
+          "visible": true,
+          "tooltip": "KQL query to run."
         },
         {
           "title": "Database",
-          "type": "text",
+          "type": "select",
           "name": "database",
-          "description": "(Optional) Target database. Defaults to the Default Database configuration field.",
+          "description": "(Optional) Database to run against. Pick from the list or enter a name. Empty uses the configured default database.",
           "required": false,
           "editable": true,
-          "visible": true
+          "visible": true,
+          "apiOperation": "get_database_options",
+          "tooltip": "Database to run against (empty: the default database).",
+          "placeholder": "Default database"
         },
         {
           "title": "Request Properties (JSON)",
@@ -195,22 +199,26 @@
       "parameters": [
         {
           "title": "Command",
-          "type": "text",
+          "type": "textarea",
           "name": "command",
           "placeholder": "e.g. .show tables",
-          "description": "The management command to execute.",
+          "description": "Management command (csl), for example .show tables or .show table AlertsRaw cslschema.",
           "required": true,
           "editable": true,
-          "visible": true
+          "visible": true,
+          "tooltip": "Management command, starting with a dot."
         },
         {
           "title": "Database",
-          "type": "text",
+          "type": "select",
           "name": "database",
-          "description": "(Optional) Database context for the command; some commands require it.",
+          "description": "(Optional) Database to run against. Pick from the list or enter a name. Empty uses the configured default database.",
           "required": false,
           "editable": true,
-          "visible": true
+          "visible": true,
+          "apiOperation": "get_database_options",
+          "tooltip": "Database to run against (empty: the default database).",
+          "placeholder": "Default database"
         },
         {
           "title": "Request Properties (JSON)",
@@ -250,31 +258,38 @@
       "parameters": [
         {
           "title": "Database",
-          "type": "text",
+          "type": "select",
           "name": "database",
-          "description": "Target database. Defaults to the Default Database configuration field.",
+          "description": "(Optional) Database to run against. Pick from the list or enter a name. Empty uses the configured default database.",
           "required": false,
           "editable": true,
-          "visible": true
+          "visible": true,
+          "apiOperation": "get_database_options",
+          "tooltip": "Database to run against (empty: the default database).",
+          "placeholder": "Default database"
         },
         {
           "title": "Table",
-          "type": "text",
+          "type": "select",
           "name": "table",
           "placeholder": "e.g. AlertsRaw",
-          "description": "Target table in the database.",
+          "description": "Destination table. Lists the tables of the database selected above; the table must already exist.",
           "required": true,
           "editable": true,
-          "visible": true
+          "visible": true,
+          "apiOperation": "get_table_options",
+          "apiOnchange": true,
+          "tooltip": "Table in the chosen database. Lists the tables of the database selected above."
         },
         {
           "title": "Data",
-          "type": "text",
+          "type": "textarea",
           "name": "data",
-          "description": "The data to ingest, in the chosen format. For JSON use one JSON document per line (JSON format) or one whole document (MULTILINEJSON).",
+          "description": "Inline data to ingest, in the format chosen above (at most a few MB; larger data belongs in blob ingestion).",
           "required": true,
           "editable": true,
-          "visible": true
+          "visible": true,
+          "tooltip": "Inline data in the chosen format."
         },
         {
           "title": "Data Format",
@@ -363,21 +378,25 @@
       "parameters": [
         {
           "title": "Database",
-          "type": "text",
+          "type": "select",
           "name": "database",
-          "description": "(Optional) Database to inspect. Defaults to the Default Database configuration field.",
+          "description": "(Optional) Database to run against. Pick from the list or enter a name. Empty uses the configured default database.",
           "required": false,
           "editable": true,
-          "visible": true
+          "visible": true,
+          "apiOperation": "get_database_options",
+          "tooltip": "Database to run against (empty: the default database).",
+          "placeholder": "Default database"
         },
         {
           "title": "Table",
           "type": "text",
           "name": "table",
-          "description": "(Optional) Restrict the listing to this table.",
+          "description": "(Optional) Show only this table (.show tables (<name>)). Leave empty to list every table.",
           "required": false,
           "editable": true,
-          "visible": true
+          "visible": true,
+          "tooltip": "Show only this table."
         }
       ],
       "output_schema": {
@@ -402,22 +421,28 @@
       "parameters": [
         {
           "title": "Table",
-          "type": "text",
+          "type": "select",
           "name": "table",
           "placeholder": "e.g. AlertsRaw",
-          "description": "Table whose schema is returned.",
+          "description": "Table to describe. Lists the tables of the database selected above.",
           "required": true,
           "editable": true,
-          "visible": true
+          "visible": true,
+          "apiOperation": "get_table_options",
+          "apiOnchange": true,
+          "tooltip": "Table in the chosen database. Lists the tables of the database selected above."
         },
         {
           "title": "Database",
-          "type": "text",
+          "type": "select",
           "name": "database",
-          "description": "(Optional) Database containing the table. Defaults to the Default Database configuration field.",
+          "description": "(Optional) Database to run against. Pick from the list or enter a name. Empty uses the configured default database.",
           "required": false,
           "editable": true,
-          "visible": true
+          "visible": true,
+          "apiOperation": "get_database_options",
+          "tooltip": "Database to run against (empty: the default database).",
+          "placeholder": "Default database"
         }
       ],
       "output_schema": {
@@ -515,6 +540,38 @@
           }
         }
       }
+    },
+    {
+      "operation": "get_database_options",
+      "title": "Get Database Options",
+      "description": "Populates the Database dropdowns with the databases the app can see on the cluster (at most 200). Hidden from the palette.",
+      "enabled": true,
+      "annotation": "get_database_options",
+      "category": "investigation",
+      "parameters": [],
+      "output_schema": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "visible": false
+    },
+    {
+      "operation": "get_table_options",
+      "title": "Get Table Options",
+      "description": "Populates the Table dropdowns with the tables of the database chosen in the form (at most 200, sorted). Hidden from the palette.",
+      "enabled": true,
+      "annotation": "get_table_options",
+      "category": "investigation",
+      "parameters": [],
+      "output_schema": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "visible": false
     }
   ]
 }

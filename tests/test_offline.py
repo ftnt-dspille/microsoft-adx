@@ -232,3 +232,15 @@ def test_cluster_url_normalization():
         normalize_cluster('ftp://a.kusto.windows.net')
     with pytest.raises(ConnectorError):
         normalize_cluster('http://a.kusto.windows.net')
+
+
+def test_get_database_options_lists_plain_names(config):
+    from adx.operations import get_database_options
+    names = get_database_options(config, {})
+    assert names == ['Samples', 'Security']
+    assert all(isinstance(n, str) for n in names)
+
+
+def test_get_table_options_takes_the_database_from_the_form(config):
+    from adx.operations import get_table_options
+    assert get_table_options(config, {'database': 'Samples', 'query': 'ignored'}) == ['AlertsRaw', 'Events']

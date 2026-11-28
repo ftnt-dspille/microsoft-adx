@@ -115,6 +115,24 @@ def get_table_schema(config, params, **_):
             'column_order': [r.get('ColumnName') for r in records if r.get('ColumnName')]}
 
 
+#: Picker lists are capped: a dropdown must open fast on a cluster with many tables.
+PICKER_LIMIT = 200
+
+
+def get_database_options(config, params=None, **_):
+    """Database names for the Database dropdowns (hidden from the palette)."""
+    names = list_databases(config)['databases']
+    return names[:PICKER_LIMIT]
+
+
+def get_table_options(config, params=None, **_):
+    """Table names of the database the form selected (the Table dropdown; re-run on a database change)."""
+    client = _client(config)
+    result = client.management('.show tables', database=(params or {}).get('database'))
+    names = [r.get('TableName') for r in result['primary']['records'] if r.get('TableName')]
+    return sorted(names)[:PICKER_LIMIT]
+
+
 def execute_api_request(config, params, **_):
     """Any REST endpoint on the configured cluster (generic escape hatch)."""
     client = _client(config)
@@ -136,4 +154,6 @@ operations = {
     'list_tables': list_tables,
     'get_table_schema': get_table_schema,
     'execute_api_request': execute_api_request,
+    'get_database_options': get_database_options,
+    'get_table_options': get_table_options,
 }

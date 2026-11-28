@@ -14,7 +14,8 @@ _NO_CLUSTER = ("no ADX cluster in the lab: success payloads are shaped from the 
 #: operation -> why its success mock is synthetic
 SYNTHETIC_OPS: dict[str, str] = {op: _NO_CLUSTER for op in (
     "health_check", "execute_query", "execute_management_command", "ingest_inline",
-    "list_databases", "list_tables", "get_table_schema", "execute_api_request")}
+    "list_databases", "list_tables", "get_table_schema", "execute_api_request",
+    "get_database_options", "get_table_options")}
 
 #: HTTP status -> why its error mock is synthetic (absent entries were captured live)
 SYNTHETIC_STATUS: dict[str, str] = {

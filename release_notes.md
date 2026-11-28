@@ -1,5 +1,10 @@
 # Release notes
 
+## 3.0.1
+
+- Database dropdowns on every operation that takes one, and Table dropdowns on Ingest Inline and Get Table Schema. The lists come from hidden picker operations (Get Database Options, Get Table Options; at most 200 each). The Table list follows the Database chosen in the form. Free text still works, so existing playbooks are unchanged.
+- KQL query and management command are multi-line text areas; the inline data field too. Every parameter has a description.
+
 ## 3.0.0
 
 - Pydantic input and output models for all eight operations (`typed/models.py`), including Execute API Request, the generic cluster pass-through that was already in 2.0.0.
