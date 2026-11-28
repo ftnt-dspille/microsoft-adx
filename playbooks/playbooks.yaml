@@ -1,0 +1,239 @@
+# Use-case playbooks for the microsoft-adx-v2 connector (v3.0.0).
+#
+#   1. ADX Table Health Check   list_tables, then get_table_schema; branches on
+#                               whether the table exists and whether it carries
+#                               the expected timestamp column
+#   2. ADX Query Triage         execute_query; branches on whether the KQL query
+#                               returned any rows
+#
+# Every connector step carries a mock_result shaped from the Kusto REST v1
+# response the connector parses (the same synthetic shapes as
+# fixtures/synthetic/), wrapped in the production {data, status, message,
+# operation} envelope, so `fsrpb run-playbook <name> --mock` and the offline
+# simulator run end to end without a cluster. The lab has no ADX cluster, so
+# these mocks are synthetic; replace them with captures from a live cluster
+# when one is available.
+#
+# Live runs need the connector configured with an Entra ID app registration
+# that holds Database Viewer (or Database User) on the target database.
+
+collection: Sample - Microsoft Azure Data Explorer v2 - 3.0.0
+description: >-
+  Use-case playbooks for the "Microsoft Azure Data Explorer v2" connector:
+  a table health check (existence and schema) and a KQL query triage that
+  branches on whether the query returned rows. Clone these into your own
+  collection before editing; the sample collection is replaced on connector
+  upgrade.
+visible: true
+tags:
+  - microsoft-adx-v2
+  - Microsoft
+  - adx
+
+playbooks:
+
+  - name: ADX Table Health Check
+    description: >-
+      Lists the tables of a database, then reads the schema of one table and
+      checks that the expected timestamp column is present. Outcome ok when the
+      table exists and has the column, table_missing when the table is not in
+      the database, and schema_missing_column when the table exists without the
+      column.
+
+      Inputs: table (table name, default SampleTable), database (optional;
+      empty uses the connector's default database), timestamp_column (default
+      Timestamp).
+      Outputs: outcome, table_count, columns.
+    is_active: true
+    debug: true
+    parameters: [table, database, timestamp_column]
+    steps:
+
+      - name: Start
+        type: start
+        module: incidents
+        requires_record: false
+        button_label: Run ADX Table Health Check
+        inputVariables:
+          - {name: table, type: string, label: Table Name}
+          - {name: database, type: string, label: Database}
+          - {name: timestamp_column, type: string, label: Timestamp Column}
+        next: Resolve Inputs
+
+      - name: Resolve Inputs
+        type: set_variable
+        next: List Tables
+        vars:
+          table: "{{ vars.input.params.table | default('SampleTable', true) }}"
+          database: "{{ vars.input.params.database | default('', true) }}"
+          timestamp_column: "{{ vars.input.params.timestamp_column | default('Timestamp', true) }}"
+
+      - name: List Tables
+        type: connector
+        next: Table Exists
+        connector: microsoft-adx-v2
+        operation: list_tables
+        config: ''
+        params:
+          database: "{{ vars.database }}"
+        mock_result:
+          data:
+            tables: [SampleTable, AuditEvents]
+            count: 2
+          status: success
+          message: ''
+          operation: list_tables
+
+      - name: Table Exists
+        type: decision
+        conditions:
+          - display: Table is in the database
+            when: "{{ vars.table in vars.steps.List_Tables.data.tables }}"
+            next: Get Schema
+        default: Mark Table Missing
+
+      - name: Get Schema
+        type: connector
+        next: Column Present
+        connector: microsoft-adx-v2
+        operation: get_table_schema
+        config: ''
+        params:
+          table: "{{ vars.table }}"
+          database: "{{ vars.database }}"
+        mock_result:
+          data:
+            table: SampleTable
+            columns:
+              Timestamp: datetime
+              Message: string
+            column_order: [Timestamp, Message]
+          status: success
+          message: ''
+          operation: get_table_schema
+
+      - name: Column Present
+        type: decision
+        conditions:
+          - display: Timestamp column exists
+            when: "{{ vars.timestamp_column in vars.steps.Get_Schema.data.columns }}"
+            next: Mark Ok
+        default: Mark Missing Column
+
+      - name: Mark Ok
+        type: set_variable
+        next: End Health Check
+        vars:
+          outcome: ok
+          table_count: "{{ vars.steps.List_Tables.data.count }}"
+          columns: "{{ vars.steps.Get_Schema.data.column_order }}"
+
+      - name: Mark Table Missing
+        type: set_variable
+        next: End Health Check
+        vars:
+          outcome: table_missing
+          table_count: "{{ vars.steps.List_Tables.data.count }}"
+          columns: []
+
+      - name: Mark Missing Column
+        type: set_variable
+        next: End Health Check
+        vars:
+          outcome: schema_missing_column
+          table_count: "{{ vars.steps.List_Tables.data.count }}"
+          columns: "{{ vars.steps.Get_Schema.data.column_order }}"
+
+      - name: End Health Check
+        type: end
+
+  - name: ADX Query Triage
+    description: >-
+      Runs a KQL query and branches on the row count of the primary result.
+      Outcome hits when the query returned rows (row_count and the primary
+      table's records are set for the caller), no_hits otherwise.
+
+      Inputs: query (the KQL text, default a one-row print), database
+      (optional; empty uses the connector's default database).
+      Outputs: outcome, row_count, records.
+    is_active: true
+    debug: true
+    parameters: [query, database]
+    steps:
+
+      - name: Start
+        type: start
+        module: incidents
+        requires_record: false
+        button_label: Run ADX Query Triage
+        inputVariables:
+          - {name: query, type: string, label: KQL Query}
+          - {name: database, type: string, label: Database}
+        next: Resolve Inputs
+
+      - name: Resolve Inputs
+        type: set_variable
+        next: Run Query
+        vars:
+          query: "{{ vars.input.params.query | default('print One=1', true) }}"
+          database: "{{ vars.input.params.database | default('', true) }}"
+
+      - name: Run Query
+        type: connector
+        next: Has Rows
+        connector: microsoft-adx-v2
+        operation: execute_query
+        config: ''
+        params:
+          query: "{{ vars.query }}"
+          database: "{{ vars.database }}"
+        mock_result:
+          data:
+            tables:
+              - name: PrimaryResult
+                index: 0
+                columns: [One]
+                column_types: [int]
+                rows: [[1]]
+                records: [{One: 1}]
+            primary:
+              name: PrimaryResult
+              index: 0
+              columns: [One]
+              column_types: [int]
+              rows: [[1]]
+              records: [{One: 1}]
+            row_count: 1
+            status: {}
+            csl: "print One=1"
+            database: SampleDB
+          status: success
+          message: ''
+          operation: execute_query
+
+      - name: Has Rows
+        type: decision
+        conditions:
+          - display: Query returned rows
+            when: "{{ vars.steps.Run_Query.data.row_count | default(0) > 0 }}"
+            next: Mark Hits
+        default: Mark No Hits
+
+      - name: Mark Hits
+        type: set_variable
+        next: End Triage
+        vars:
+          outcome: hits
+          row_count: "{{ vars.steps.Run_Query.data.row_count }}"
+          records: "{{ vars.steps.Run_Query.data.primary.records }}"
+
+      - name: Mark No Hits
+        type: set_variable
+        next: End Triage
+        vars:
+          outcome: no_hits
+          row_count: 0
+          records: []
+
+      - name: End Triage
+        type: end

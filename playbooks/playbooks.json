@@ -1,0 +1,704 @@
+{
+  "type": "workflow_collections",
+  "macros": [],
+  "exported_tags": [
+    "Microsoft",
+    "adx",
+    "microsoft-adx-v2"
+  ],
+  "data": [
+    {
+      "@type": "WorkflowCollection",
+      "name": "Sample - Microsoft Azure Data Explorer v2 - 3.0.0",
+      "description": "Use-case playbooks for the \"Microsoft Azure Data Explorer v2\" connector: a table health check (existence and schema) and a KQL query triage that branches on whether the query returned rows. Clone these into your own collection before editing; the sample collection is replaced on connector upgrade.",
+      "visible": true,
+      "image": null,
+      "uuid": "f3dbae85-5e93-5ad4-8bd5-3f7c8ea0b9e1",
+      "recordTags": [
+        "microsoft-adx-v2",
+        "Microsoft",
+        "adx"
+      ],
+      "workflows": [
+        {
+          "@type": "Workflow",
+          "name": "ADX Table Health Check",
+          "aliasName": null,
+          "tag": "",
+          "recordTags": [],
+          "description": "Lists the tables of a database, then reads the schema of one table and checks that the expected timestamp column is present. Outcome ok when the table exists and has the column, table_missing when the table is not in the database, and schema_missing_column when the table exists without the column.\nInputs: table (table name, default SampleTable), database (optional; empty uses the connector's default database), timestamp_column (default Timestamp). Outputs: outcome, table_count, columns.",
+          "isActive": true,
+          "debug": true,
+          "singleRecordExecution": false,
+          "remoteExecutableFlag": 0,
+          "parameters": [
+            "table",
+            "database",
+            "timestamp_column"
+          ],
+          "synchronous": false,
+          "lastModifyDate": 1795884605,
+          "collection": "/api/3/workflow_collections/f3dbae85-5e93-5ad4-8bd5-3f7c8ea0b9e1",
+          "versions": [],
+          "triggerStep": "/api/3/workflow_steps/1613ed9a-19d7-5df5-8556-576389593940",
+          "steps": [
+            {
+              "@type": "WorkflowStep",
+              "name": "Start",
+              "description": null,
+              "arguments": {
+                "inputVariables": [
+                  {
+                    "name": "table",
+                    "type": "string",
+                    "label": "Table Name"
+                  },
+                  {
+                    "name": "database",
+                    "type": "string",
+                    "label": "Database"
+                  },
+                  {
+                    "name": "timestamp_column",
+                    "type": "string",
+                    "label": "Timestamp Column"
+                  }
+                ],
+                "title": "Run ADX Table Health Check",
+                "resources": [
+                  "incidents"
+                ],
+                "route": "72b1e25b-86be-5f13-8378-bb26e35dccc7",
+                "step_variables": {
+                  "input": {
+                    "params": {
+                      "table": "{{vars.request.data[\"table\"]}}",
+                      "database": "{{vars.request.data[\"database\"]}}",
+                      "timestamp_column": "{{vars.request.data[\"timestamp_column\"]}}"
+                    },
+                    "records": "{{vars.input.records}}"
+                  }
+                },
+                "triggerOnSource": true,
+                "triggerOnReplicate": false,
+                "noRecordExecution": true,
+                "singleRecordExecution": false,
+                "__triggerLimit": true,
+                "executeButtonText": "Execute",
+                "showToasterMessage": {
+                  "visible": false,
+                  "messageVisible": true
+                },
+                "displayConditions": {
+                  "incidents": {
+                    "sort": [],
+                    "limit": 30,
+                    "logic": "AND",
+                    "filters": []
+                  }
+                }
+              },
+              "status": null,
+              "top": "120",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/f414d039-bb0d-4e59-9c39-a8f1e880b18a",
+              "group": null,
+              "uuid": "1613ed9a-19d7-5df5-8556-576389593940"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Resolve Inputs",
+              "description": null,
+              "arguments": {
+                "table": "{{ vars.input.params.table | default('SampleTable', true) }}",
+                "database": "{{ vars.input.params.database | default('', true) }}",
+                "timestamp_column": "{{ vars.input.params.timestamp_column | default('Timestamp', true) }}"
+              },
+              "status": null,
+              "top": "250",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "e09218c2-694c-5162-bef4-255513abe8c7"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "List Tables",
+              "description": null,
+              "arguments": {
+                "connector": "microsoft-adx-v2",
+                "operation": "list_tables",
+                "config": "",
+                "params": {
+                  "database": "{{ vars.database }}"
+                },
+                "mock_result": "{\n  \"data\": {\n    \"tables\": [\n      \"SampleTable\",\n      \"AuditEvents\"\n    ],\n    \"count\": 2\n  },\n  \"status\": \"success\",\n  \"message\": \"\",\n  \"operation\": \"list_tables\"\n}",
+                "version": "3.0.0",
+                "name": "Microsoft Azure Data Explorer v2",
+                "operationTitle": "List Tables",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "380",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "bad5e724-cd92-53cd-b6bd-478f85f073c2"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Table Exists",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "Table is in the database",
+                    "condition": "{{ vars.table in vars.steps.List_Tables.data.tables }}",
+                    "step_iri": "/api/3/workflow_steps/143b977a-0a42-59e7-9ecf-20559683e02b",
+                    "step_name": "Get Schema"
+                  },
+                  {
+                    "option": "Else",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/fa1d7f47-55eb-5af8-bd7c-649b7aefb881",
+                    "step_name": "Mark Table Missing"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "510",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "2c7d7a2c-8f9e-5099-8e81-3f2247a0d562"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Get Schema",
+              "description": null,
+              "arguments": {
+                "connector": "microsoft-adx-v2",
+                "operation": "get_table_schema",
+                "config": "",
+                "params": {
+                  "table": "{{ vars.table }}",
+                  "database": "{{ vars.database }}"
+                },
+                "mock_result": "{\n  \"data\": {\n    \"table\": \"SampleTable\",\n    \"columns\": {\n      \"Timestamp\": \"datetime\",\n      \"Message\": \"string\"\n    },\n    \"column_order\": [\n      \"Timestamp\",\n      \"Message\"\n    ]\n  },\n  \"status\": \"success\",\n  \"message\": \"\",\n  \"operation\": \"get_table_schema\"\n}",
+                "version": "3.0.0",
+                "name": "Microsoft Azure Data Explorer v2",
+                "operationTitle": "Get Table Schema",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "640",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "143b977a-0a42-59e7-9ecf-20559683e02b"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Column Present",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "Timestamp column exists",
+                    "condition": "{{ vars.timestamp_column in vars.steps.Get_Schema.data.columns }}",
+                    "step_iri": "/api/3/workflow_steps/df9223d6-3dfe-524c-8d6b-a6ffd44ee4b3",
+                    "step_name": "Mark Ok"
+                  },
+                  {
+                    "option": "Else",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/bd324cda-a9be-5573-8af2-33408093d904",
+                    "step_name": "Mark Missing Column"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "770",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "bae7e2ef-2226-563f-9c71-2ff6a6c0911a"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Mark Ok",
+              "description": null,
+              "arguments": {
+                "outcome": "ok",
+                "table_count": "{{ vars.steps.List_Tables.data.count }}",
+                "columns": "{{ vars.steps.Get_Schema.data.column_order }}"
+              },
+              "status": null,
+              "top": "900",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "df9223d6-3dfe-524c-8d6b-a6ffd44ee4b3"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Mark Table Missing",
+              "description": null,
+              "arguments": {
+                "outcome": "table_missing",
+                "table_count": "{{ vars.steps.List_Tables.data.count }}",
+                "columns": []
+              },
+              "status": null,
+              "top": "640",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "fa1d7f47-55eb-5af8-bd7c-649b7aefb881"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Mark Missing Column",
+              "description": null,
+              "arguments": {
+                "outcome": "schema_missing_column",
+                "table_count": "{{ vars.steps.List_Tables.data.count }}",
+                "columns": "{{ vars.steps.Get_Schema.data.column_order }}"
+              },
+              "status": null,
+              "top": "900",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "bd324cda-a9be-5573-8af2-33408093d904"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "End Health Check",
+              "description": null,
+              "arguments": {
+                "connector": "cyops_utilities",
+                "operation": "no_op",
+                "config": "",
+                "params": {},
+                "version": "3.7.3",
+                "name": "Utilities",
+                "operationTitle": "Utils: No Operation",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "1030",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "7c9f46ee-1c7f-56ed-9369-eb99c4c19a29"
+            }
+          ],
+          "routes": [
+            {
+              "@type": "WorkflowRoute",
+              "name": "Start -> Resolve Inputs",
+              "targetStep": "/api/3/workflow_steps/e09218c2-694c-5162-bef4-255513abe8c7",
+              "sourceStep": "/api/3/workflow_steps/1613ed9a-19d7-5df5-8556-576389593940",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "6391bd72-317b-5ba0-9389-87826616032c"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Resolve Inputs -> List Tables",
+              "targetStep": "/api/3/workflow_steps/bad5e724-cd92-53cd-b6bd-478f85f073c2",
+              "sourceStep": "/api/3/workflow_steps/e09218c2-694c-5162-bef4-255513abe8c7",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "b3009caa-fd2e-5f91-8f7c-fcd7ed2a790a"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "List Tables -> Table Exists",
+              "targetStep": "/api/3/workflow_steps/2c7d7a2c-8f9e-5099-8e81-3f2247a0d562",
+              "sourceStep": "/api/3/workflow_steps/bad5e724-cd92-53cd-b6bd-478f85f073c2",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "395d61ac-b9bb-540c-b160-f49e26306cc2"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Table Exists -> Get Schema",
+              "targetStep": "/api/3/workflow_steps/143b977a-0a42-59e7-9ecf-20559683e02b",
+              "sourceStep": "/api/3/workflow_steps/2c7d7a2c-8f9e-5099-8e81-3f2247a0d562",
+              "label": "Table is in the database",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "cdc8178a-13f9-5d6d-819f-eace4b2d9375"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Table Exists -> Mark Table Missing",
+              "targetStep": "/api/3/workflow_steps/fa1d7f47-55eb-5af8-bd7c-649b7aefb881",
+              "sourceStep": "/api/3/workflow_steps/2c7d7a2c-8f9e-5099-8e81-3f2247a0d562",
+              "label": "Else",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "3b86b62c-cf58-55c2-a224-e6aafd1a98c7"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Get Schema -> Column Present",
+              "targetStep": "/api/3/workflow_steps/bae7e2ef-2226-563f-9c71-2ff6a6c0911a",
+              "sourceStep": "/api/3/workflow_steps/143b977a-0a42-59e7-9ecf-20559683e02b",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "7a5b040a-56bb-5f5c-86e2-c54fed1e7b39"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Column Present -> Mark Ok",
+              "targetStep": "/api/3/workflow_steps/df9223d6-3dfe-524c-8d6b-a6ffd44ee4b3",
+              "sourceStep": "/api/3/workflow_steps/bae7e2ef-2226-563f-9c71-2ff6a6c0911a",
+              "label": "Timestamp column exists",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "53a3a250-ad24-5f3b-a544-7a466e77159d"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Column Present -> Mark Missing Column",
+              "targetStep": "/api/3/workflow_steps/bd324cda-a9be-5573-8af2-33408093d904",
+              "sourceStep": "/api/3/workflow_steps/bae7e2ef-2226-563f-9c71-2ff6a6c0911a",
+              "label": "Else",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "f4710835-b6c9-51ee-8c8b-c8925441aece"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Mark Ok -> End Health Check",
+              "targetStep": "/api/3/workflow_steps/7c9f46ee-1c7f-56ed-9369-eb99c4c19a29",
+              "sourceStep": "/api/3/workflow_steps/df9223d6-3dfe-524c-8d6b-a6ffd44ee4b3",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "2ccab67d-ea46-5eb3-8cbf-72de02c92f38"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Mark Table Missing -> End Health Check",
+              "targetStep": "/api/3/workflow_steps/7c9f46ee-1c7f-56ed-9369-eb99c4c19a29",
+              "sourceStep": "/api/3/workflow_steps/fa1d7f47-55eb-5af8-bd7c-649b7aefb881",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "8b9cb7e6-1fa1-566e-81ff-e9d21473f863"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Mark Missing Column -> End Health Check",
+              "targetStep": "/api/3/workflow_steps/7c9f46ee-1c7f-56ed-9369-eb99c4c19a29",
+              "sourceStep": "/api/3/workflow_steps/bd324cda-a9be-5573-8af2-33408093d904",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "d4366080-8ad9-51d2-b773-d78bdc844497"
+            }
+          ],
+          "groups": [],
+          "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
+          "playbookOrigin": null,
+          "isEditable": true,
+          "uuid": "d2c78a87-671d-5832-8fcf-30732d2cfdbf",
+          "owners": [],
+          "isPrivate": false
+        },
+        {
+          "@type": "Workflow",
+          "name": "ADX Query Triage",
+          "aliasName": null,
+          "tag": "",
+          "recordTags": [],
+          "description": "Runs a KQL query and branches on the row count of the primary result. Outcome hits when the query returned rows (row_count and the primary table's records are set for the caller), no_hits otherwise.\nInputs: query (the KQL text, default a one-row print), database (optional; empty uses the connector's default database). Outputs: outcome, row_count, records.",
+          "isActive": true,
+          "debug": true,
+          "singleRecordExecution": false,
+          "remoteExecutableFlag": 0,
+          "parameters": [
+            "query",
+            "database"
+          ],
+          "synchronous": false,
+          "lastModifyDate": 1795884605,
+          "collection": "/api/3/workflow_collections/f3dbae85-5e93-5ad4-8bd5-3f7c8ea0b9e1",
+          "versions": [],
+          "triggerStep": "/api/3/workflow_steps/f9fc3a06-d8db-58ea-bdfb-b3b43218f39d",
+          "steps": [
+            {
+              "@type": "WorkflowStep",
+              "name": "Start",
+              "description": null,
+              "arguments": {
+                "inputVariables": [
+                  {
+                    "name": "query",
+                    "type": "string",
+                    "label": "KQL Query"
+                  },
+                  {
+                    "name": "database",
+                    "type": "string",
+                    "label": "Database"
+                  }
+                ],
+                "title": "Run ADX Query Triage",
+                "resources": [
+                  "incidents"
+                ],
+                "route": "76fe44a4-30a3-5ad1-97d5-cbc6eb8da2b4",
+                "step_variables": {
+                  "input": {
+                    "params": {
+                      "query": "{{vars.request.data[\"query\"]}}",
+                      "database": "{{vars.request.data[\"database\"]}}"
+                    },
+                    "records": "{{vars.input.records}}"
+                  }
+                },
+                "triggerOnSource": true,
+                "triggerOnReplicate": false,
+                "noRecordExecution": true,
+                "singleRecordExecution": false,
+                "__triggerLimit": true,
+                "executeButtonText": "Execute",
+                "showToasterMessage": {
+                  "visible": false,
+                  "messageVisible": true
+                },
+                "displayConditions": {
+                  "incidents": {
+                    "sort": [],
+                    "limit": 30,
+                    "logic": "AND",
+                    "filters": []
+                  }
+                }
+              },
+              "status": null,
+              "top": "120",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/f414d039-bb0d-4e59-9c39-a8f1e880b18a",
+              "group": null,
+              "uuid": "f9fc3a06-d8db-58ea-bdfb-b3b43218f39d"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Resolve Inputs",
+              "description": null,
+              "arguments": {
+                "query": "{{ vars.input.params.query | default('print One=1', true) }}",
+                "database": "{{ vars.input.params.database | default('', true) }}"
+              },
+              "status": null,
+              "top": "250",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "f02a2e80-d6f0-563b-87e4-afb95e97afaa"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Run Query",
+              "description": null,
+              "arguments": {
+                "connector": "microsoft-adx-v2",
+                "operation": "execute_query",
+                "config": "",
+                "params": {
+                  "query": "{{ vars.query }}",
+                  "database": "{{ vars.database }}"
+                },
+                "mock_result": "{\n  \"data\": {\n    \"tables\": [\n      {\n        \"name\": \"PrimaryResult\",\n        \"index\": 0,\n        \"columns\": [\n          \"One\"\n        ],\n        \"column_types\": [\n          \"int\"\n        ],\n        \"rows\": [\n          [\n            1\n          ]\n        ],\n        \"records\": [\n          {\n            \"One\": 1\n          }\n        ]\n      }\n    ],\n    \"primary\": {\n      \"name\": \"PrimaryResult\",\n      \"index\": 0,\n      \"columns\": [\n        \"One\"\n      ],\n      \"column_types\": [\n        \"int\"\n      ],\n      \"rows\": [\n        [\n          1\n        ]\n      ],\n      \"records\": [\n        {\n          \"One\": 1\n        }\n      ]\n    },\n    \"row_count\": 1,\n    \"status\": {},\n    \"csl\": \"print One=1\",\n    \"database\": \"SampleDB\"\n  },\n  \"status\": \"success\",\n  \"message\": \"\",\n  \"operation\": \"execute_query\"\n}",
+                "version": "3.0.0",
+                "name": "Microsoft Azure Data Explorer v2",
+                "operationTitle": "Execute KQL Query",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "380",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "472e5822-b954-5686-bb11-06d687ac5574"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Has Rows",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "Query returned rows",
+                    "condition": "{{ vars.steps.Run_Query.data.row_count | default(0) > 0 }}",
+                    "step_iri": "/api/3/workflow_steps/50a2112d-ca7b-5c11-9156-677115b070de",
+                    "step_name": "Mark Hits"
+                  },
+                  {
+                    "option": "Else",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/9d40748f-26c3-52bb-b6df-9243ef791aeb",
+                    "step_name": "Mark No Hits"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "510",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "f67f7648-8bac-59d2-8e55-edc384887190"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Mark Hits",
+              "description": null,
+              "arguments": {
+                "outcome": "hits",
+                "row_count": "{{ vars.steps.Run_Query.data.row_count }}",
+                "records": "{{ vars.steps.Run_Query.data.primary.records }}"
+              },
+              "status": null,
+              "top": "640",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "50a2112d-ca7b-5c11-9156-677115b070de"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Mark No Hits",
+              "description": null,
+              "arguments": {
+                "outcome": "no_hits",
+                "row_count": 0,
+                "records": []
+              },
+              "status": null,
+              "top": "640",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "9d40748f-26c3-52bb-b6df-9243ef791aeb"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "End Triage",
+              "description": null,
+              "arguments": {
+                "connector": "cyops_utilities",
+                "operation": "no_op",
+                "config": "",
+                "params": {},
+                "version": "3.7.3",
+                "name": "Utilities",
+                "operationTitle": "Utils: No Operation",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "770",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "16d573dd-d245-58ec-9bbb-903f61a884cb"
+            }
+          ],
+          "routes": [
+            {
+              "@type": "WorkflowRoute",
+              "name": "Start -> Resolve Inputs",
+              "targetStep": "/api/3/workflow_steps/f02a2e80-d6f0-563b-87e4-afb95e97afaa",
+              "sourceStep": "/api/3/workflow_steps/f9fc3a06-d8db-58ea-bdfb-b3b43218f39d",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "8e1f822a-29ac-5cf9-9525-b6b88aee0767"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Resolve Inputs -> Run Query",
+              "targetStep": "/api/3/workflow_steps/472e5822-b954-5686-bb11-06d687ac5574",
+              "sourceStep": "/api/3/workflow_steps/f02a2e80-d6f0-563b-87e4-afb95e97afaa",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "a4c5d99e-39bf-55a3-a8d8-46038eeb795a"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Run Query -> Has Rows",
+              "targetStep": "/api/3/workflow_steps/f67f7648-8bac-59d2-8e55-edc384887190",
+              "sourceStep": "/api/3/workflow_steps/472e5822-b954-5686-bb11-06d687ac5574",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "64e9d697-f7ad-585b-a7e4-212a609f15ca"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Has Rows -> Mark Hits",
+              "targetStep": "/api/3/workflow_steps/50a2112d-ca7b-5c11-9156-677115b070de",
+              "sourceStep": "/api/3/workflow_steps/f67f7648-8bac-59d2-8e55-edc384887190",
+              "label": "Query returned rows",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "dab98d2f-18cc-52bb-9b7a-8cecac9e4fe7"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Has Rows -> Mark No Hits",
+              "targetStep": "/api/3/workflow_steps/9d40748f-26c3-52bb-b6df-9243ef791aeb",
+              "sourceStep": "/api/3/workflow_steps/f67f7648-8bac-59d2-8e55-edc384887190",
+              "label": "Else",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "dd487d7c-2103-594d-9853-5a73237dda48"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Mark Hits -> End Triage",
+              "targetStep": "/api/3/workflow_steps/16d573dd-d245-58ec-9bbb-903f61a884cb",
+              "sourceStep": "/api/3/workflow_steps/50a2112d-ca7b-5c11-9156-677115b070de",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "70ae0b70-2dcd-55bd-b0fb-84de7060f973"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Mark No Hits -> End Triage",
+              "targetStep": "/api/3/workflow_steps/16d573dd-d245-58ec-9bbb-903f61a884cb",
+              "sourceStep": "/api/3/workflow_steps/9d40748f-26c3-52bb-b6df-9243ef791aeb",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "c22ec846-b25e-5bbc-90be-3ca8b22f7b09"
+            }
+          ],
+          "groups": [],
+          "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
+          "playbookOrigin": null,
+          "isEditable": true,
+          "uuid": "bf90feca-b80b-5d96-bfcd-8e912cff6916",
+          "owners": [],
+          "isPrivate": false
+        }
+      ]
+    }
+  ]
+}
