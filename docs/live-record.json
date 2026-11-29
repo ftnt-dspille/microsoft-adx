@@ -1,102 +1,181 @@
 {
   "connector": "microsoft-adx-v2",
   "version": "3.1.3",
-  "cluster": "Dev (No SLA) cluster, one database, live-verified on 3.1.3",
+  "ops_total": 15,
   "ops": [
     {
       "op": "health_check",
       "version": "3.1.3",
-      "status": "pass",
-      "reason": "live call returned data; success mock captured; error mock captured"
+      "status": "ok",
+      "note": "default database",
+      "ref": "op:1"
     },
     {
       "op": "execute_query",
       "version": "3.1.3",
-      "status": "pass",
-      "reason": "live call returned data; success mock captured; error mock captured"
+      "status": "ok",
+      "note": null,
+      "ref": "op:2"
     },
     {
       "op": "execute_management_command",
       "version": "3.1.3",
-      "status": "pass",
-      "reason": "live call returned data; success mock captured; error mock captured"
+      "status": "ok",
+      "note": null,
+      "ref": "op:3"
     },
     {
       "op": "ingest_inline",
       "version": "3.1.3",
-      "status": "pass",
-      "reason": "live call returned data; success mock captured; error mock captured"
+      "status": "ok",
+      "note": "streaming ingest into the probe table",
+      "ref": "op:4"
     },
     {
       "op": "list_databases",
       "version": "3.1.3",
-      "status": "pass",
-      "reason": "live call returned data; success mock captured; error mock captured"
+      "status": "ok",
+      "note": null,
+      "ref": "op:5"
     },
     {
       "op": "list_tables",
       "version": "3.1.3",
-      "status": "pass",
-      "reason": "live call returned data; success mock captured; error mock captured"
+      "status": "ok",
+      "note": null,
+      "ref": "op:6"
     },
     {
       "op": "get_table_schema",
       "version": "3.1.3",
-      "status": "pass",
-      "reason": "live call returned data; success mock captured; error mock captured"
+      "status": "ok",
+      "note": null,
+      "ref": "op:7"
     },
     {
       "op": "execute_api_request",
       "version": "3.1.3",
-      "status": "pass",
-      "reason": "live call returned data; success mock captured; error mock captured"
+      "status": "ok",
+      "note": null,
+      "ref": "op:8"
     },
     {
       "op": "get_database_options",
       "version": "3.1.3",
-      "status": "pass",
-      "reason": "live call returned data; success mock captured; error mock captured"
+      "status": "ok",
+      "note": null,
+      "ref": "op:9"
     },
     {
       "op": "get_table_options",
       "version": "3.1.3",
-      "status": "pass",
-      "reason": "live call returned data; success mock captured; error mock captured"
+      "status": "ok",
+      "note": null,
+      "ref": "op:10"
+    },
+    {
+      "op": "execute_query",
+      "version": "3.1.3",
+      "status": "expected-error",
+      "note": "a database that does not exist is refused",
+      "ref": "op:11",
+      "id": "execute_query_bad_database"
+    },
+    {
+      "op": "list_tables",
+      "version": "3.1.3",
+      "status": "expected-error",
+      "note": null,
+      "ref": "op:12",
+      "id": "list_tables_bad_database"
+    },
+    {
+      "op": "get_table_schema",
+      "version": "3.1.3",
+      "status": "expected-error",
+      "note": null,
+      "ref": "op:13",
+      "id": "get_table_schema_bad_database"
+    },
+    {
+      "op": "get_table_options",
+      "version": "3.1.3",
+      "status": "expected-error",
+      "note": null,
+      "ref": "op:14",
+      "id": "get_table_options_bad_database"
+    },
+    {
+      "op": "execute_api_request",
+      "version": "3.1.3",
+      "status": "expected-error",
+      "note": null,
+      "ref": "op:15",
+      "id": "execute_api_request_bad_database"
     }
   ],
   "branches": [
     {
-      "playbook": "ADX Table Health Check",
-      "branch": "ok",
-      "status": "pass",
-      "reason": "finished (Mark Ok)"
+      "branch": "health_ok",
+      "version": "3.1.3",
+      "status": "finished",
+      "expected_outcome": "ok",
+      "result": "live",
+      "ref": "run:1"
     },
     {
-      "playbook": "ADX Table Health Check",
-      "branch": "table_missing",
-      "status": "pass",
-      "reason": "finished (Mark Table Missing)"
+      "branch": "health_table_missing",
+      "version": "3.1.3",
+      "status": "finished",
+      "expected_outcome": "table_missing",
+      "result": "live",
+      "ref": "run:2"
     },
     {
-      "playbook": "ADX Table Health Check",
-      "branch": "schema_missing_column",
-      "status": "pass",
-      "reason": "finished (Mark Missing Column)"
+      "branch": "health_missing_column",
+      "version": "3.1.3",
+      "status": "finished",
+      "expected_outcome": "schema_missing_column",
+      "result": "live",
+      "ref": "run:3"
     },
     {
-      "playbook": "ADX Query Triage",
-      "branch": "hits",
-      "status": "pass",
-      "reason": "finished (Mark Hits)"
+      "branch": "triage_hits",
+      "version": "3.1.3",
+      "status": "finished",
+      "expected_outcome": "hits",
+      "result": "live",
+      "ref": "run:4"
     },
     {
-      "playbook": "ADX Query Triage",
-      "branch": "no_hits",
-      "status": "pass",
-      "reason": "finished (Mark No Hits)"
+      "branch": "triage_no_hits",
+      "version": "3.1.3",
+      "status": "finished",
+      "expected_outcome": "no_hits",
+      "result": "live",
+      "ref": "run:5"
     }
   ],
-  "not_live": [
-    "429 status: Kusto throttling cannot be provoked on demand (synthetic mock)"
+  "not_live_testable": [
+    {
+      "item": "401 under a configuration with a wrong client secret",
+      "reason": "needs a second configuration on the box, and this connector runs with one configuration only (INTEGRATION-13 otherwise); tools/capture_adx.py swaps the single configuration and captures the 401"
+    },
+    {
+      "item": "cluster-level refusal (a cluster that does not exist) for list_databases and get_database_options",
+      "reason": "the cluster URL is in the configuration, so it needs a second configuration; tools/capture_adx.py covers it"
+    },
+    {
+      "item": "refusal of the default database for health_check, execute_management_command, ingest_inline, list_databases and get_database_options",
+      "reason": "these read the configuration's default database, so a refusal needs a configuration that names a missing database; tools/capture_adx.py covers it"
+    },
+    {
+      "item": "403 for a management write under a Viewer-only principal",
+      "reason": "needs a principal with Viewer but not Ingestor on the database; the live configuration's principal is the full-role app. tools/capture_adx.py records the 403 live"
+    },
+    {
+      "item": "HTTP 429 from the cluster",
+      "reason": "throttling cannot be provoked on demand; the 429 mock is synthetic"
+    }
   ]
 }

@@ -1,0 +1,104 @@
+# Live test for microsoft-adx-v2, run by `python -m pyfsr.connector_live`
+# (wrapped by `make live INSTANCE=<alias>`). The cluster and the seeded database come from the box
+# configuration and scratch/seed.json (make seed); no cluster or database name is in this file.
+# Only one configuration of this connector may exist on the box at a time (a second one makes every
+# operation fail with INTEGRATION-13), so the expected refusals below use the database parameter
+# rather than a second configuration.
+connector: microsoft-adx-v2
+config: "${seed:adx_config}"
+playbooks:
+  source: playbooks/playbooks.yaml
+  fsrpb_db: .cache/fsr_reference.db
+ops:
+  - op: health_check
+    note: "default database"
+  - op: execute_query
+    params: {query: "SigninLogs | summarize Logins=count() by ResultType | order by Logins desc | take 5", database: "${seed:adx_database}"}
+  - op: execute_management_command
+    params: {command: ".show tables | project TableName, Folder"}
+  - op: ingest_inline
+    params:
+      table: AdxConnectorProbe
+      data: "2000-01-01T00:00:00Z,probe-user@example.com,203.0.113.10\n2000-01-01T00:01:00Z,probe-user@example.com,203.0.113.11"
+      data_format: CSV
+    note: "streaming ingest into the probe table"
+  - op: list_databases
+    params: {}
+  - op: list_tables
+    params: {database: "${seed:adx_database}"}
+  - op: get_table_schema
+    params: {table: SigninLogs, database: "${seed:adx_database}"}
+  - op: execute_api_request
+    params: {endpoint: /v1/rest/query, method: POST, request_body: {db: "${seed:adx_database}", csl: "DeviceEvents | count"}}
+  - op: get_database_options
+    params: {}
+  - op: get_table_options
+    params: {database: "${seed:adx_database}"}
+  - op: execute_query
+    id: execute_query_bad_database
+    params: {query: "print One=1", database: nosuchdb}
+    expect: error
+    expect_error: "nosuchdb"
+    note: "a database that does not exist is refused"
+  - op: list_tables
+    id: list_tables_bad_database
+    params: {database: nosuchdb}
+    expect: error
+    expect_error: "nosuchdb"
+  - op: get_table_schema
+    id: get_table_schema_bad_database
+    params: {table: SigninLogs, database: nosuchdb}
+    expect: error
+    expect_error: "nosuchdb"
+  - op: get_table_options
+    id: get_table_options_bad_database
+    params: {database: nosuchdb}
+    expect: error
+    expect_error: "nosuchdb"
+  - op: execute_api_request
+    id: execute_api_request_bad_database
+    params: {endpoint: /v1/rest/query, method: POST, request_body: {db: nosuchdb, csl: "print One=1"}}
+    expect: error
+    expect_error: "nosuchdb"
+branches:
+  - name: health_ok
+    playbook: "ADX Table Health Check"
+    collection: "Sample - Microsoft Azure Data Explorer v2 - 3.1.3"
+    env: {table: SigninLogs, database: "${seed:adx_database}", timestamp_column: TimeGenerated}
+    expect_step: "Mark Ok"
+    expect_outcome: ok
+  - name: health_table_missing
+    playbook: "ADX Table Health Check"
+    collection: "Sample - Microsoft Azure Data Explorer v2 - 3.1.3"
+    env: {table: NoSuchTable, database: "${seed:adx_database}", timestamp_column: TimeGenerated}
+    expect_step: "Mark Table Missing"
+    expect_outcome: table_missing
+  - name: health_missing_column
+    playbook: "ADX Table Health Check"
+    collection: "Sample - Microsoft Azure Data Explorer v2 - 3.1.3"
+    env: {table: SigninLogs, database: "${seed:adx_database}", timestamp_column: NoSuchColumn}
+    expect_step: "Mark Missing Column"
+    expect_outcome: schema_missing_column
+  - name: triage_hits
+    playbook: "ADX Query Triage"
+    collection: "Sample - Microsoft Azure Data Explorer v2 - 3.1.3"
+    env: {query: "SigninLogs | take 1", database: "${seed:adx_database}"}
+    expect_step: "Mark Hits"
+    expect_outcome: hits
+  - name: triage_no_hits
+    playbook: "ADX Query Triage"
+    collection: "Sample - Microsoft Azure Data Explorer v2 - 3.1.3"
+    env: {query: "SigninLogs | where 1 == 0", database: "${seed:adx_database}"}
+    expect_step: "Mark No Hits"
+    expect_outcome: no_hits
+not_live_testable:
+  - item: "401 under a configuration with a wrong client secret"
+    reason: "needs a second configuration on the box, and this connector runs with one configuration only (INTEGRATION-13 otherwise); tools/capture_adx.py swaps the single configuration and captures the 401"
+  - item: "cluster-level refusal (a cluster that does not exist) for list_databases and get_database_options"
+    reason: "the cluster URL is in the configuration, so it needs a second configuration; tools/capture_adx.py covers it"
+  - item: "refusal of the default database for health_check, execute_management_command, ingest_inline, list_databases and get_database_options"
+    reason: "these read the configuration's default database, so a refusal needs a configuration that names a missing database; tools/capture_adx.py covers it"
+  - item: "403 for a management write under a Viewer-only principal"
+    reason: "needs a principal with Viewer but not Ingestor on the database; the live configuration's principal is the full-role app. tools/capture_adx.py records the 403 live"
+  - item: "HTTP 429 from the cluster"
+    reason: "throttling cannot be provoked on demand; the 429 mock is synthetic"

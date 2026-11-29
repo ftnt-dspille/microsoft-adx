@@ -132,6 +132,20 @@ The suite covers query/mgmt/ingest parsing, token caching (one token request
 serves several operations), the v2-to-v1 token endpoint fallback, error
 normalization, and the endpoint guards of execute_api_request.
 
+### Make targets
+
+- `make test`: offline suite with the coverage gate (`COV_MIN`, default 80). No cluster.
+- `make seed`: seeds `SigninLogs` and `DeviceEvents` (synthetic rows) and the probe table in the test
+  database, then writes `scratch/seed.json` (`adx_database`, `adx_config`). Needs `ADX_CLUSTER_URL`,
+  `ADX_DATABASE` and `ADX_CONFIG_NAME` in the environment (an envrun file or the shell) and the signed-in
+  `az` CLI with Database Admin on the database. The values stay local; nothing is tracked.
+- `make warm INSTANCE=<alias>`: writes `.cache/fsr_reference.db`, the box's catalog copy that `fsrpb` needs to
+  compile the playbooks. Run it once per box.
+- `make live INSTANCE=<alias>`: installs the staged connector if the box does not serve it yet, compiles
+  `playbooks/playbooks.yaml`, deploys the collection, and runs every operation and branch in `live.yaml`.
+  Writes `docs/live-record.json`. Add `LIVE_ENV=<envrun file>` to load the seed inputs, and
+  `PYFSR="-e /path/to/pyfsr"` for a local pyfsr build with the live harness; the box alias is the pyfsr registry name.
+
 ## Packaging
 
 `scripts/package.sh` builds `dist/microsoft-adx-v2-<version>.tgz` (single
