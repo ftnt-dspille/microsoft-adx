@@ -1,7 +1,7 @@
 {
   "name": "microsoft-adx-v2",
   "label": "Microsoft Azure Data Explorer v2",
-  "version": "3.0.1",
+  "version": "3.1.3",
   "description": "Microsoft Azure Data Explorer (Kusto) connector. Runs KQL queries and management commands against a cluster through the Kusto REST API, streams inline data into tables, inspects databases, tables and schemas, and can call any REST endpoint on the cluster. Authenticates with a Microsoft Entra ID app registration (client credentials: tenant ID, client ID, client secret); grant the app Database User (or higher) rights on the target databases. Operations: execute KQL query, execute management command, ingest inline data (CSV, JSON, TSV and other text formats), list databases, list tables, get table schema, and execute API request: any /v1/rest endpoint on the configured cluster, so new REST capabilities are usable without a connector update.",
   "publisher": "Fortinet",
   "category": "Analytics and SIEM",
@@ -251,7 +251,7 @@
     {
       "operation": "ingest_inline",
       "title": "Ingest Inline Data",
-      "description": "Stream inline text data into a table (POST /v1/rest/ingest). The data travels in the request body, so this suits playbook-sized batches; use queued ingestion for bulk loads. Returns the ingestion status.",
+      "description": "Stream inline text data into a table (POST /v1/rest/ingest/{database}/{table}, the streaming endpoint). The data travels in the request body, so this suits playbook-sized batches; use queued ingestion for bulk loads. Streaming ingestion must be enabled on the cluster. Returns the ingestion status.",
       "enabled": true,
       "annotation": "ingest_inline",
       "category": "containment",
@@ -301,7 +301,6 @@
           "visible": true,
           "options": [
             "CSV",
-            "CSV23",
             "JSON",
             "MULTILINEJSON",
             "TSV",
@@ -316,15 +315,6 @@
           "type": "text",
           "name": "mapping_name",
           "description": "(Optional) Pre-created ingestion mapping reference on the table.",
-          "required": false,
-          "editable": true,
-          "visible": true
-        },
-        {
-          "title": "Tags",
-          "type": "text",
-          "name": "tags",
-          "description": "(Optional) Extent tags for the ingested data, as a JSON array or comma-separated text.",
           "required": false,
           "editable": true,
           "visible": true
@@ -414,7 +404,7 @@
     {
       "operation": "get_table_schema",
       "title": "Get Table Schema",
-      "description": "Get a table's columns and their CSL types (.show table <table> cslschema).",
+      "description": "Get a table's columns and their types, from `['table'] | getschema` on the query endpoint (the database selected in the form, or the configured default).",
       "enabled": true,
       "annotation": "get_table_schema",
       "category": "investigation",

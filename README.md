@@ -6,8 +6,10 @@ tables and schemas, and call any REST endpoint on the cluster.
 
 Authentication is a Microsoft Entra ID app registration (client credentials:
 tenant ID, client ID, client secret). Register an app, create a client
-secret, and grant the app at least **Database User** on the databases your
-playbooks touch (Database Viewer is enough for read-only query work). Tokens
+secret, and grant the app **Database Viewer** on the databases your playbooks read, and
+**Database Ingestor** on the databases your playbooks stream data into (Viewer alone cannot ingest:
+Kusto reports the target table as not found). Streaming ingestion must be enabled on the cluster and
+on the database and table. Tokens
 are requested per cluster and cached in the integrations worker until shortly
 before expiry, so one connector configuration can serve several operations
 without re-authenticating on every call.
@@ -21,12 +23,13 @@ Operations:
   `{"Options": {"queryconsistency": "strongconsistency"}, "timeout": "00:01:00"}`.
 - **Execute Management Command** (`execute_management_command`): POST
   /v1/rest/mgmt for control commands (.show, .create, .alter, .drop...).
-- **Ingest Inline Data** (`ingest_inline`): POST /v1/rest/ingest, the
-  streaming-ingestion endpoint. The data travels in the request body, which
+- **Ingest Inline Data** (`ingest_inline`): POST /v1/rest/ingest/{database}/{table},
+  the streaming-ingestion endpoint. The data travels in the request body, which
   suits playbook-sized batches; for bulk loads use queued ingestion outside
-  this connector. CSV, CSV23, JSON (one document per line), MULTILINEJSON,
-  TSV, SCSV, SOHSV and TXT are offered; a pre-created ingestion mapping can
-  be referenced by name.
+  this connector. CSV, JSON (one document per line), MULTILINEJSON, TSV, SCSV,
+  SOHSV and TXT are offered; a pre-created ingestion mapping can be referenced by
+  name. The target table must already exist and have the streaming ingestion
+  policy enabled. The result reports the rows the cluster accepted.
 - **List Databases / List Tables / Get Table Schema**: convenience wrappers
   around .show databases, .show tables and .show table ... cslschema.
 - **Execute API Request** (`execute_api_request`): any REST endpoint on the
@@ -39,10 +42,79 @@ Operations:
 
 1. Entra ID > App registrations > New registration (name it, single tenant).
 2. Certificates & secrets > New client secret; copy the secret Value.
-3. Grant the app rights on the cluster/database (Kusto Database User role,
-   via the cluster UI or `.add database Security users ('appid="<client-id>"')`).
+3. Grant the app Database Viewer (and Database Ingestor for Ingest Inline Data) on the
+   database; see the test environment section for the commands.
 4. In FortiSOAR, configure this connector with the cluster URL, tenant ID,
    client ID and secret.
+
+## Setting up a test environment
+
+Reproduce the live test cluster with the Azure CLI (placeholders in angle brackets; never commit real IDs):
+
+```bash
+az login
+az account set --subscription <subscription-id>
+
+# 1. Resource group and the cheapest cluster: Dev (No SLA), one E2a_v4 node
+az group create -n <resource-group> -l eastus
+az provider register -n Microsoft.Kusto          # once per subscription
+az kusto cluster create -g <resource-group> -n <cluster-name> -l eastus \
+  --sku name="Dev(No SLA)_Standard_E2a_v4" tier=Basic capacity=1
+
+# 2. Streaming ingestion is off by default; Ingest Inline Data needs it on
+az kusto cluster update -g <resource-group> -n <cluster-name> --enable-streaming-ingest true
+
+# 3. Database
+az kusto database create -g <resource-group> --cluster-name <cluster-name> --database-name socdb \
+  --read-write-database location=eastus soft-delete-period=P31D hot-cache-period=P31D
+```
+
+**App registration and database roles.** Register an app in Entra ID (single tenant), add a client
+secret, and note its application (client) ID, the tenant ID and the secret value. Then grant the app
+Viewer (read operations) and Ingestor (Ingest Inline Data) on the database:
+
+```bash
+az kusto database add-principal -g <resource-group> --cluster-name <cluster-name> --database-name socdb \
+  --value role=Viewer name=<app-display-name> type=App fqn="aadapp=<client-id>;<tenant-id>" app-id="<client-id>"
+az kusto database add-principal -g <resource-group> --cluster-name <cluster-name> --database-name socdb \
+  --value role=Ingestor name=<app-display-name> type=App fqn="aadapp=<client-id>;<tenant-id>" app-id="<client-id>"
+```
+
+The signed-in user that seeds the data needs Admin on the database; add it the same way with
+`type=User fqn="aaduser=<user-object-id>;<tenant-id>"`. The streaming ingestion policy is needed at
+database level as well as on each table (the seed script sets both):
+
+```bash
+# as the Admin user, e.g. with an az CLI token for the cluster
+.alter database socdb policy streamingingestion enable
+.alter table AdxConnectorProbe policy streamingingestion enable
+```
+
+**Seed data.** `tools/seed_adx.py` creates `SigninLogs` and `DeviceEvents` and loads a few hundred
+placeholder rows (example.com names, 203.0.113.0/24 addresses). It uses the az CLI token:
+
+```bash
+python tools/seed_adx.py https://<cluster-name>.eastus.kusto.windows.net socdb
+```
+
+**Connector configuration** (FortiSOAR > Connectors > Microsoft Azure Data Explorer v2):
+
+| Field | Value |
+|---|---|
+| Cluster URL | `https://<cluster-name>.eastus.kusto.windows.net` |
+| Tenant ID | `<tenant-id>` |
+| Client ID | `<client-id>` |
+| Client Secret | the app's secret value |
+| Default database | `socdb` |
+| Verify SSL | on |
+
+**Stop the cluster when idle.** Stopping suspends compute charges (storage still bills); stop it rather
+than delete it so the setup survives:
+
+```bash
+az kusto cluster stop -g <resource-group> -n <cluster-name>
+az kusto cluster start -g <resource-group> -n <cluster-name>   # before the next run
+```
 
 ## Tests
 
@@ -51,10 +123,10 @@ pytest tests/test_offline.py     # loopback FakeKusto, no network
 pytest tests                     # adds the coverage gate (models, mocks, error mocks, offline calls)
 ```
 
-The lab has no ADX cluster, so success mocks (`fixtures/synthetic/`) are shaped
-from the Kusto REST response format and labelled in `fixtures/registry.py`. The
-401 error mocks (`fixtures/live/`) are live: Entra ID refused a wrong client
-secret before any cluster call. `tools/capture_adx.py` captures them.
+The success and error mocks in `fixtures/live/` are captured from a live Dev cluster by
+`tools/capture_adx.py capture` (sanitized: placeholder cluster host, zeroed GUIDs, fixed timestamps).
+The 401 error is live from Entra ID (a wrong secret). The 429 status is synthetic, because Kusto
+throttling cannot be provoked on demand; `fixtures/registry.py` says so.
 
 The suite covers query/mgmt/ingest parsing, token caching (one token request
 serves several operations), the v2-to-v1 token endpoint fallback, error

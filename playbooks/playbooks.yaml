@@ -1,4 +1,4 @@
-# Use-case playbooks for the microsoft-adx-v2 connector (v3.0.0).
+# Use-case playbooks for the microsoft-adx-v2 connector (v3.1.3).
 #
 #   1. ADX Table Health Check   list_tables, then get_table_schema; branches on
 #                               whether the table exists and whether it carries
@@ -6,18 +6,15 @@
 #   2. ADX Query Triage         execute_query; branches on whether the KQL query
 #                               returned any rows
 #
-# Every connector step carries a mock_result shaped from the Kusto REST v1
-# response the connector parses (the same synthetic shapes as
-# fixtures/synthetic/), wrapped in the production {data, status, message,
-# operation} envelope, so `fsrpb run-playbook <name> --mock` and the offline
-# simulator run end to end without a cluster. The lab has no ADX cluster, so
-# these mocks are synthetic; replace them with captures from a live cluster
-# when one is available.
+# Every connector step carries a mock_result shaped like the live captures in fixtures/live/ (the
+# Kusto REST results the connector returns), wrapped in the production {data, status, message,
+# operation} envelope, so `fsrpb run-playbook <name> --mock` and the offline simulator run end to end
+# without a cluster. Live runs ignore mock_result and call the cluster.
 #
 # Live runs need the connector configured with an Entra ID app registration
-# that holds Database Viewer (or Database User) on the target database.
+# that holds Database Viewer on the target database (Database Ingestor for ingest steps).
 
-collection: Sample - Microsoft Azure Data Explorer v2 - 3.0.0
+collection: Sample - Microsoft Azure Data Explorer v2 - 3.1.3
 description: >-
   Use-case playbooks for the "Microsoft Azure Data Explorer v2" connector:
   a table health check (existence and schema) and a KQL query triage that

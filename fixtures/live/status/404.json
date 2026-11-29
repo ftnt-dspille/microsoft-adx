@@ -1,0 +1,7 @@
+{
+  "status": "404",
+  "op": "execute_api_request",
+  "source": "live",
+  "error": "GET /v1/rest/nosuchendpoint returned HTTP 404 Not found: There is no resource at this URI path: '/v1/rest/nosuchendpoint'",
+  "path": "an endpoint that is not on the cluster"
+}

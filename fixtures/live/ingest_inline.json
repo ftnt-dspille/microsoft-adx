@@ -1,0 +1,14 @@
+{
+  "ingestion_status": "Succeeded",
+  "rows_ingested": 2,
+  "database": "socdb",
+  "table": "AdxConnectorProbe",
+  "raw": [
+    {
+      "ConsumedRecordsCount": 2,
+      "UpdatePolicyStatus": "Inactive",
+      "UpdatePolicyFailureCode": "Unknown",
+      "UpdatePolicyFailureReason": null
+    }
+  ]
+}

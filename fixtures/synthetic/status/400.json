@@ -1,5 +1,0 @@
-{
-  "status": "400",
-  "source": "synthetic",
-  "error": "POST /v1/rest/query returned HTTP 400 BadRequest: Semantic error: 'Missing' is not defined (BadRequest_SemanticError)"
-}

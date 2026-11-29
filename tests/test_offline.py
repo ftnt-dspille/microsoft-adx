@@ -131,14 +131,23 @@ def test_ingest_inline_success(config, fake):
     from adx.operations import ingest_inline
     result = ingest_inline(config, {'table': 'AlertsRaw', 'data': 'a,b\n1,2'})
     assert result['ingestion_status'] == 'Succeeded'
-    assert result['operation_id'] == 'op-123'
+    assert result['rows_ingested'] == 2
     assert fake.ingest_calls == 1
+
+
+def test_ingest_inline_posts_raw_data_to_the_table_path(config, fake):
+    from adx.operations import ingest_inline
+    ingest_inline(config, {'table': 'AlertsRaw', 'data': 'a,b\n1,2', 'data_format': 'TSV'})
+    paths = [path for _, path in fake.requests if path.startswith('/v1/rest/ingest/')]
+    assert paths == ['/v1/rest/ingest/Security/AlertsRaw?streamFormat=Tsv']
 
 
 def test_ingest_inline_rejects_unknown_format(config):
     from adx.operations import ingest_inline
     with pytest.raises(ConnectorError):
         ingest_inline(config, {'table': 'T', 'data': 'x', 'data_format': 'PARQUET'})
+    with pytest.raises(ConnectorError):
+        ingest_inline(config, {'table': 'T', 'data': 'x', 'data_format': 'CSV23'})
 
 
 def test_ingest_inline_requires_table_and_data(config):

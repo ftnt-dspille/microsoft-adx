@@ -1,5 +1,0 @@
-{
-  "status": "404",
-  "source": "synthetic",
-  "error": "POST /v1/rest/mgmt returned HTTP 404 NotFound: Database 'NoSuchDB' does not exist"
-}

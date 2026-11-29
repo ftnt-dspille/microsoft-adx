@@ -1,0 +1,280 @@
+{
+  "tables": [
+    {
+      "name": "Table_0",
+      "index": 0,
+      "columns": [
+        "TableName",
+        "Folder"
+      ],
+      "column_types": [
+        "string",
+        "string"
+      ],
+      "rows": [
+        [
+          "SigninLogs",
+          ""
+        ],
+        [
+          "DeviceEvents",
+          ""
+        ],
+        [
+          "AdxConnectorProbe",
+          ""
+        ]
+      ],
+      "records": [
+        {
+          "TableName": "SigninLogs",
+          "Folder": ""
+        },
+        {
+          "TableName": "DeviceEvents",
+          "Folder": ""
+        },
+        {
+          "TableName": "AdxConnectorProbe",
+          "Folder": ""
+        }
+      ]
+    },
+    {
+      "name": "Table_1",
+      "index": 1,
+      "columns": [
+        "Value"
+      ],
+      "column_types": [
+        "string"
+      ],
+      "rows": [
+        [
+          "{\"Visualization\":null,\"Title\":null,\"XColumn\":null,\"Series\":null,\"YColumns\":null,\"AnomalyColumns\":null,\"XTitle\":null,\"YTitle\":null,\"XAxis\":null,\"YAxis\":null,\"Legend\":null,\"YSplit\":null,\"Accumulate\":false,\"IsQuerySorted\":false,\"Kind\":null,\"Ymin\":\"NaN\",\"Ymax\":\"NaN\",\"Xmin\":null,\"Xmax\":null}"
+        ]
+      ],
+      "records": [
+        {
+          "Value": "{\"Visualization\":null,\"Title\":null,\"XColumn\":null,\"Series\":null,\"YColumns\":null,\"AnomalyColumns\":null,\"XTitle\":null,\"YTitle\":null,\"XAxis\":null,\"YAxis\":null,\"Legend\":null,\"YSplit\":null,\"Accumulate\":false,\"IsQuerySorted\":false,\"Kind\":null,\"Ymin\":\"NaN\",\"Ymax\":\"NaN\",\"Xmin\":null,\"Xmax\":null}"
+        }
+      ]
+    },
+    {
+      "name": "Table_2",
+      "index": 2,
+      "columns": [
+        "Timestamp",
+        "Severity",
+        "SeverityName",
+        "StatusCode",
+        "StatusDescription",
+        "Count",
+        "RequestId",
+        "ActivityId",
+        "SubActivityId",
+        "ClientActivityId"
+      ],
+      "column_types": [
+        "datetime",
+        "int",
+        "string",
+        "int",
+        "string",
+        "int",
+        "guid",
+        "guid",
+        "guid",
+        "string"
+      ],
+      "rows": [
+        [
+          "2000-01-01T00:00:00Z",
+          4,
+          "Info",
+          0,
+          "Query completed successfully",
+          1,
+          "00000000-0000-0000-0000-000000000000",
+          "00000000-0000-0000-0000-000000000000",
+          "00000000-0000-0000-0000-000000000000",
+          "fortisoar-microsoft-adx-v2;00000000-0000-0000-0000-000000000000"
+        ],
+        [
+          "2000-01-01T00:00:00Z",
+          6,
+          "Stats",
+          0,
+          "{\"QueryHash\":\"4b4e24662094c488\",\"ExecutionTime\":0.0,\"resource_usage\":{\"cache\":{\"shards\":{\"hot\":{\"hitbytes\":0,\"missbytes\":0,\"retrievebytes\":0},\"cold\":{\"hitbytes\":0,\"missbytes\":0,\"retrievebytes\":0},\"bypassbytes\":0}},\"cpu\":{\"user\":\"00:00:00\",\"kernel\":\"00:00:00\",\"total cpu\":\"00:00:00\",\"breakdown\":{\"query execution\":\"00:00:00\",\"query planning\":\"00:00:00\"}},\"memory\":{\"peak_per_node\":1049136},\"network\":{\"inter_cluster_total_bytes\":609,\"cross_cluster_total_bytes\":0}},\"input_dataset_statistics\":{\"extents\":{\"total\":0,\"scanned\":0,\"scanned_min_datetime\":\"0001-01-01T00:00:00.0000000Z\",\"scanned_max_datetime\":\"0001-01-01T00:00:00.0000000Z\"},\"rows\":{\"total\":0,\"scanned\":0},\"rowstores\":{\"scanned_rows\":0,\"scanned_values_size\":0},\"shards\":{\"queries_generic\":0,\"queries_specialized\":0}},\"dataset_statistics\":[{\"table_row_count\":3,\"table_size\":39}],\"cross_cluster_resource_usage\":{}}",
+          1,
+          "00000000-0000-0000-0000-000000000000",
+          "00000000-0000-0000-0000-000000000000",
+          "00000000-0000-0000-0000-000000000000",
+          "fortisoar-microsoft-adx-v2;00000000-0000-0000-0000-000000000000"
+        ]
+      ],
+      "records": [
+        {
+          "Timestamp": "2000-01-01T00:00:00Z",
+          "Severity": 4,
+          "SeverityName": "Info",
+          "StatusCode": 0,
+          "StatusDescription": "Query completed successfully",
+          "Count": 1,
+          "RequestId": "00000000-0000-0000-0000-000000000000",
+          "ActivityId": "00000000-0000-0000-0000-000000000000",
+          "SubActivityId": "00000000-0000-0000-0000-000000000000",
+          "ClientActivityId": "fortisoar-microsoft-adx-v2;00000000-0000-0000-0000-000000000000"
+        },
+        {
+          "Timestamp": "2000-01-01T00:00:00Z",
+          "Severity": 6,
+          "SeverityName": "Stats",
+          "StatusCode": 0,
+          "StatusDescription": "{\"QueryHash\":\"4b4e24662094c488\",\"ExecutionTime\":0.0,\"resource_usage\":{\"cache\":{\"shards\":{\"hot\":{\"hitbytes\":0,\"missbytes\":0,\"retrievebytes\":0},\"cold\":{\"hitbytes\":0,\"missbytes\":0,\"retrievebytes\":0},\"bypassbytes\":0}},\"cpu\":{\"user\":\"00:00:00\",\"kernel\":\"00:00:00\",\"total cpu\":\"00:00:00\",\"breakdown\":{\"query execution\":\"00:00:00\",\"query planning\":\"00:00:00\"}},\"memory\":{\"peak_per_node\":1049136},\"network\":{\"inter_cluster_total_bytes\":609,\"cross_cluster_total_bytes\":0}},\"input_dataset_statistics\":{\"extents\":{\"total\":0,\"scanned\":0,\"scanned_min_datetime\":\"0001-01-01T00:00:00.0000000Z\",\"scanned_max_datetime\":\"0001-01-01T00:00:00.0000000Z\"},\"rows\":{\"total\":0,\"scanned\":0},\"rowstores\":{\"scanned_rows\":0,\"scanned_values_size\":0},\"shards\":{\"queries_generic\":0,\"queries_specialized\":0}},\"dataset_statistics\":[{\"table_row_count\":3,\"table_size\":39}],\"cross_cluster_resource_usage\":{}}",
+          "Count": 1,
+          "RequestId": "00000000-0000-0000-0000-000000000000",
+          "ActivityId": "00000000-0000-0000-0000-000000000000",
+          "SubActivityId": "00000000-0000-0000-0000-000000000000",
+          "ClientActivityId": "fortisoar-microsoft-adx-v2;00000000-0000-0000-0000-000000000000"
+        }
+      ]
+    },
+    {
+      "name": "Table_3",
+      "index": 3,
+      "columns": [
+        "Ordinal",
+        "Kind",
+        "Name",
+        "Id",
+        "PrettyName"
+      ],
+      "column_types": [
+        "long",
+        "string",
+        "string",
+        "string",
+        "string"
+      ],
+      "rows": [
+        [
+          0,
+          "QueryResult",
+          "PrimaryResult",
+          "00000000-0000-0000-0000-000000000000",
+          ""
+        ],
+        [
+          1,
+          "QueryProperties",
+          "@ExtendedProperties",
+          "00000000-0000-0000-0000-000000000000",
+          ""
+        ],
+        [
+          2,
+          "QueryStatus",
+          "QueryStatus",
+          "00000000-0000-0000-0000-000000000000",
+          ""
+        ]
+      ],
+      "records": [
+        {
+          "Ordinal": 0,
+          "Kind": "QueryResult",
+          "Name": "PrimaryResult",
+          "Id": "00000000-0000-0000-0000-000000000000",
+          "PrettyName": ""
+        },
+        {
+          "Ordinal": 1,
+          "Kind": "QueryProperties",
+          "Name": "@ExtendedProperties",
+          "Id": "00000000-0000-0000-0000-000000000000",
+          "PrettyName": ""
+        },
+        {
+          "Ordinal": 2,
+          "Kind": "QueryStatus",
+          "Name": "QueryStatus",
+          "Id": "00000000-0000-0000-0000-000000000000",
+          "PrettyName": ""
+        }
+      ]
+    }
+  ],
+  "primary": {
+    "name": "Table_0",
+    "index": 0,
+    "columns": [
+      "TableName",
+      "Folder"
+    ],
+    "column_types": [
+      "string",
+      "string"
+    ],
+    "rows": [
+      [
+        "SigninLogs",
+        ""
+      ],
+      [
+        "DeviceEvents",
+        ""
+      ],
+      [
+        "AdxConnectorProbe",
+        ""
+      ]
+    ],
+    "records": [
+      {
+        "TableName": "SigninLogs",
+        "Folder": ""
+      },
+      {
+        "TableName": "DeviceEvents",
+        "Folder": ""
+      },
+      {
+        "TableName": "AdxConnectorProbe",
+        "Folder": ""
+      }
+    ]
+  },
+  "row_count": 3,
+  "status": {
+    "table": "Table_2",
+    "records": [
+      {
+        "Timestamp": "2000-01-01T00:00:00Z",
+        "Severity": 4,
+        "SeverityName": "Info",
+        "StatusCode": 0,
+        "StatusDescription": "Query completed successfully",
+        "Count": 1,
+        "RequestId": "00000000-0000-0000-0000-000000000000",
+        "ActivityId": "00000000-0000-0000-0000-000000000000",
+        "SubActivityId": "00000000-0000-0000-0000-000000000000",
+        "ClientActivityId": "fortisoar-microsoft-adx-v2;00000000-0000-0000-0000-000000000000"
+      },
+      {
+        "Timestamp": "2000-01-01T00:00:00Z",
+        "Severity": 6,
+        "SeverityName": "Stats",
+        "StatusCode": 0,
+        "StatusDescription": "{\"QueryHash\":\"4b4e24662094c488\",\"ExecutionTime\":0.0,\"resource_usage\":{\"cache\":{\"shards\":{\"hot\":{\"hitbytes\":0,\"missbytes\":0,\"retrievebytes\":0},\"cold\":{\"hitbytes\":0,\"missbytes\":0,\"retrievebytes\":0},\"bypassbytes\":0}},\"cpu\":{\"user\":\"00:00:00\",\"kernel\":\"00:00:00\",\"total cpu\":\"00:00:00\",\"breakdown\":{\"query execution\":\"00:00:00\",\"query planning\":\"00:00:00\"}},\"memory\":{\"peak_per_node\":1049136},\"network\":{\"inter_cluster_total_bytes\":609,\"cross_cluster_total_bytes\":0}},\"input_dataset_statistics\":{\"extents\":{\"total\":0,\"scanned\":0,\"scanned_min_datetime\":\"0001-01-01T00:00:00.0000000Z\",\"scanned_max_datetime\":\"0001-01-01T00:00:00.0000000Z\"},\"rows\":{\"total\":0,\"scanned\":0},\"rowstores\":{\"scanned_rows\":0,\"scanned_values_size\":0},\"shards\":{\"queries_generic\":0,\"queries_specialized\":0}},\"dataset_statistics\":[{\"table_row_count\":3,\"table_size\":39}],\"cross_cluster_resource_usage\":{}}",
+        "Count": 1,
+        "RequestId": "00000000-0000-0000-0000-000000000000",
+        "ActivityId": "00000000-0000-0000-0000-000000000000",
+        "SubActivityId": "00000000-0000-0000-0000-000000000000",
+        "ClientActivityId": "fortisoar-microsoft-adx-v2;00000000-0000-0000-0000-000000000000"
+      }
+    ]
+  },
+  "csl": ".show tables | project TableName, Folder",
+  "database": "socdb"
+}

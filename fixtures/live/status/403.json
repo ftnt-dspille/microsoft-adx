@@ -1,0 +1,7 @@
+{
+  "status": "403",
+  "op": "execute_management_command",
+  "source": "live",
+  "error": "POST /v1/rest/mgmt returned HTTP 403 Forbidden: Principal 'aadapp=<client-id>;<tenant-id>' is not authorized to write database 'socdb'. (permanent)",
+  "path": "the app held Viewer on the database: a management command that writes was refused"
+}

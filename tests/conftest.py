@@ -112,6 +112,9 @@ class Handler(BaseHTTPRequestHandler):
             self._send(401, {'error': {'code': 'Unauthorized',
                                        '@message': 'Authentication failure'}})
             return
+        if parsed.path.startswith('/v1/rest/ingest/'):
+            self._ingest(parsed)
+            return
         body = self._json_body()
         if parsed.path == '/v1/rest/query':
             self._query(body)
@@ -171,18 +174,27 @@ class Handler(BaseHTTPRequestHandler):
                                                    "table not found",
                                        '@permanent': True}})
             return
+        if 'getschema' in csl:
+            self._send(200, {'Tables': [
+                {'TableName': 'Table_0',
+                 'Columns': [{'ColumnName': 'ColumnName', 'DataType': 'String', 'ColumnType': 'string'},
+                             {'ColumnName': 'ColumnOrdinal', 'DataType': 'Int32', 'ColumnType': 'int'},
+                             {'ColumnName': 'ColumnType', 'DataType': 'String', 'ColumnType': 'string'}],
+                 'Rows': [['Timestamp', 0, 'datetime'], ['Source', 1, 'string']]},
+            ]})
+            return
         if csl.startswith('print'):
             self._send(200, {'Tables': [
                 {'TableName': 'Table_0',
-                 'Columns': [{'Name': 'One', 'Type': 'Int'}],
+                 'Columns': [{'ColumnName': 'One', 'ColumnType': 'Int'}],
                  'Rows': [[1]]},
             ]})
             return
         self._send(200, {'Tables': [
             {'TableName': 'Table_0',
-             'Columns': [{'Name': 'Timestamp', 'Type': 'DateTime'},
-                         {'Name': 'User', 'Type': 'String'},
-                         {'Name': 'db_marker', 'Type': 'String'}],
+             'Columns': [{'ColumnName': 'Timestamp', 'ColumnType': 'DateTime'},
+                         {'ColumnName': 'User', 'ColumnType': 'String'},
+                         {'ColumnName': 'db_marker', 'Type': 'String'}],
              'Rows': [['2026-01-01T00:00:00Z', 'alice', db or ''],
                       ['2026-01-02T00:00:00Z', 'bob', db or '']]},
         ]})
@@ -192,41 +204,51 @@ class Handler(BaseHTTPRequestHandler):
         if csl.startswith('.show databases'):
             self._send(200, {'Tables': [
                 {'TableName': 'Table_0',
-                 'Columns': [{'Name': 'DatabaseName', 'Type': 'String'},
-                             {'Name': 'PrettyName', 'Type': 'String'}],
+                 'Columns': [{'ColumnName': 'DatabaseName', 'ColumnType': 'String'},
+                             {'ColumnName': 'PrettyName', 'ColumnType': 'String'}],
                  'Rows': [['Samples', ''], ['Security', 'Logs']]},
                 {'TableName': 'QueryStatus',
-                 'Columns': [{'Name': 'Timestamp', 'Type': 'DateTime'},
-                             {'Name': 'StatusCode', 'Type': 'Int'}],
+                 'Columns': [{'ColumnName': 'Timestamp', 'ColumnType': 'DateTime'},
+                             {'ColumnName': 'StatusCode', 'ColumnType': 'Int'}],
                  'Rows': [['2026-01-01T00:00:00Z', 200]]},
             ]})
             return
         if csl.startswith('.show tables'):
             self._send(200, {'Tables': [
                 {'TableName': 'Table_0',
-                 'Columns': [{'Name': 'TableName', 'Type': 'String'},
-                             {'Name': 'DatabaseName', 'Type': 'String'}],
+                 'Columns': [{'ColumnName': 'TableName', 'ColumnType': 'String'},
+                             {'ColumnName': 'DatabaseName', 'ColumnType': 'String'}],
                  'Rows': [['AlertsRaw', 'Security'], ['Events', 'Security']]},
             ]})
             return
         if csl.startswith('.show table'):
             self._send(200, {'Tables': [
                 {'TableName': 'Table_0',
-                 'Columns': [{'Name': 'ColumnName', 'Type': 'String'},
-                             {'Name': 'ColumnType', 'Type': 'String'}],
+                 'Columns': [{'ColumnName': 'ColumnName', 'ColumnType': 'String'},
+                             {'ColumnName': 'ColumnType', 'ColumnType': 'String'}],
                  'Rows': [['Timestamp', 'datetime'], ['Source', 'string']]},
             ]})
             return
         self._send(400, {'error': {'code': 'SemanticError',
                                    '@message': 'Bad command'}})
 
-    def _ingest(self, body):
+    def _ingest(self, parsed):
+        """Streaming ingestion: POST /v1/rest/ingest/{database}/{table}?streamFormat=..., the data is the body."""
         STATE.ingest_calls += 1
-        if body.get('table') == 'Reject':
+        length = int(self.headers.get('Content-Length') or 0)
+        raw = self.rfile.read(length).decode()
+        parts = parsed.path.split('/')
+        table = parts[-1] if len(parts) >= 6 else ''
+        if table == 'Reject':
             self._send(400, {'error': {'code': 'BadRequest',
                                        '@message': 'Table not found'}})
             return
-        self._send(200, {'Status': 'Succeeded', 'OperationId': 'op-123'})
+        rows = len([line for line in raw.splitlines() if line.strip()])
+        self._send(200, {'Tables': [
+            {'TableName': 'Table_0',
+             'Columns': [{'ColumnName': 'ConsumedRecordsCount', 'DataType': 'Int64', 'ColumnType': 'long'}],
+             'Rows': [[rows]]},
+        ]})
 
 
 @pytest.fixture()

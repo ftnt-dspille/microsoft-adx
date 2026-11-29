@@ -1,0 +1,8 @@
+{
+  "tables": [
+    "SigninLogs",
+    "DeviceEvents",
+    "AdxConnectorProbe"
+  ],
+  "count": 3
+}

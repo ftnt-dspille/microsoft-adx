@@ -24,7 +24,7 @@ import json
 import threading
 import time
 import uuid
-from urllib.parse import unquote, urlparse
+from urllib.parse import quote, unquote, urlparse
 
 import requests
 
@@ -34,6 +34,10 @@ logger = get_logger('microsoft-adx-v2')
 
 DEFAULT_TIMEOUT = 30
 _TOKEN_REFRESH_MARGIN = 60  # seconds before expiry a cached token is stale
+
+#: Operation data format -> the streamFormat query value of POST /v1/rest/ingest/{db}/{table}.
+STREAM_FORMATS = {'CSV': 'Csv', 'JSON': 'Json', 'MULTILINEJSON': 'MultiJSON', 'TSV': 'Tsv',
+                  'SCSV': 'Scsv', 'SOHSV': 'Sohsv', 'TXT': 'Txt'}
 
 
 def normalize_cluster(cluster: str) -> str:
@@ -84,6 +88,16 @@ def safe_endpoint(endpoint: str) -> str:
     return endpoint if endpoint.startswith('/') else '/' + endpoint
 
 
+def _column_name(column: dict):
+    """Column name from a v1 REST column: "ColumnName" (the live shape), "Name" tolerated."""
+    return column.get('ColumnName') or column.get('Name')
+
+
+def _column_type(column: dict):
+    """Column type from a v1 REST column: "ColumnType" (the live shape), "Type" tolerated."""
+    return column.get('ColumnType') or column.get('Type')
+
+
 def parse_tables(payload: dict) -> dict:
     """Turn a Kusto REST response into tables, rows and records.
 
@@ -95,8 +109,8 @@ def parse_tables(payload: dict) -> dict:
     tables_in = (payload or {}).get('Tables') or []
     tables = []
     for index, table in enumerate(tables_in):
-        columns = [c.get('Name') for c in (table.get('Columns') or [])]
-        types = [c.get('Type') for c in (table.get('Columns') or [])]
+        columns = [_column_name(c) for c in (table.get('Columns') or [])]
+        types = [_column_type(c) for c in (table.get('Columns') or [])]
         rows = table.get('Rows') or []
         tables.append({
             'name': table.get('TableName') or 'Table_{0}'.format(index),
@@ -131,7 +145,7 @@ def extract_status(payload: dict) -> dict:
     """
     for table in (payload or {}).get('Tables') or []:
         name = (table.get('TableName') or '').lower()
-        columns = [c.get('Name') for c in (table.get('Columns') or [])]
+        columns = [_column_name(c) for c in (table.get('Columns') or [])]
         if name in ('querystatus', 'datasetcompletion') or 'statuscode' in [c.lower() for c in columns]:
             records = [dict(zip(columns, row)) for row in (table.get('Rows') or [])]
             return {'table': table.get('TableName'), 'records': records}
@@ -253,18 +267,28 @@ class ADXClient:
         }
 
     def request(self, method: str, endpoint: str, query_params: dict = None,
-                json_body: dict = None, extra_headers: dict = None) -> dict:
-        """One HTTP call against the configured cluster, errors normalized."""
+                json_body: dict = None, extra_headers: dict = None,
+                raw_body: str = None, content_type: str = None) -> dict:
+        """One HTTP call against the configured cluster, errors normalized.
+
+        A raw_body (text) is sent as the request body instead of json_body (streaming ingestion).
+        """
         method = (method or 'GET').upper()
         url = self.cluster + safe_endpoint(endpoint)
         headers = self._headers()
+        if content_type:
+            headers['Content-Type'] = content_type
         if extra_headers:
             headers.update({str(k): str(v) for k, v in extra_headers.items()})
+        body_kwargs = {}
+        if raw_body is not None:
+            body_kwargs['data'] = raw_body.encode('utf-8')
+        elif method not in ('GET', 'DELETE'):
+            body_kwargs['json'] = json_body
         try:
             response = self.session.request(method, url, params=query_params,
-                                            json=json_body if method not in ('GET', 'DELETE') else None,
                                             headers=headers, timeout=self.timeout,
-                                            verify=self.verify_ssl)
+                                            verify=self.verify_ssl, **body_kwargs)
         except requests.RequestException as error:
             raise ConnectorError('{0} {1} failed: {2}'.format(method, url, error))
         if response.status_code >= 400:
@@ -300,31 +324,40 @@ class ADXClient:
         return parsed
 
     def ingest_inline(self, database: str, table: str, source: str,
-                      data_format: str = 'CSV', mapping_name: str = None,
-                      tags: list = None) -> dict:
-        """Stream inline data into a table through /v1/rest/ingest."""
+                      data_format: str = 'CSV', mapping_name: str = None) -> dict:
+        """Stream inline data into a table: POST /v1/rest/ingest/{database}/{table}.
+
+        The data is the raw request body; the format and an optional ingestion mapping are query
+        parameters (streamFormat, mappingName). Streaming ingestion must be enabled on the cluster.
+        """
         if not (database or '').strip():
             raise ConnectorError('Database is required for ingestion')
         if not (table or '').strip():
             raise ConnectorError('Table is required for ingestion')
         if source is None or not str(source).strip():
             raise ConnectorError('Data is required for ingestion')
-        properties = {'format': data_format}
+        stream_format = STREAM_FORMATS.get(data_format)
+        if stream_format is None:
+            raise ConnectorError('Unsupported data format for streaming ingestion: {0}'.format(data_format))
+        params = {'streamFormat': stream_format}
         if mapping_name:
-            properties['ingestionMappingReference'] = mapping_name
-        if tags:
-            properties['tags'] = ['tag:{0}'.format(t) for t in tags]
-        payload = self.request('POST', '/v1/rest/ingest', json_body={
-            'db': database.strip(),
-            'table': table.strip(),
-            'source': str(source),
-            'ingestionProperties': properties,
-        })
-        result = {'ingestion_status': payload.get('Status') or payload.get('status'),
-                  'operation_id': payload.get('OperationId'),
-                  'database': database.strip(), 'table': table.strip(),
-                  'raw': payload}
-        return result
+            params['mappingName'] = mapping_name
+        path = '/v1/rest/ingest/{0}/{1}'.format(quote(database.strip(), safe=''), quote(table.strip(), safe=''))
+        payload = self.request('POST', path, query_params=params,
+                               raw_body=str(source),
+                               content_type='text/plain; charset=utf-8')
+        # A successful stream answers with a result table; ConsumedRecordsCount is the rows accepted.
+        parsed = parse_tables(payload)
+        records = parsed['primary']['records']
+        consumed = records[0].get('ConsumedRecordsCount') if records else None
+        try:
+            rows = int(consumed) if consumed is not None else 0
+        except (TypeError, ValueError):
+            rows = 0
+        return {'ingestion_status': 'Succeeded' if rows > 0 else 'NoRowsConsumed',
+                'rows_ingested': rows,
+                'database': database.strip(), 'table': table.strip(),
+                'raw': parsed['primary']['records']}
 
     def api_request(self, method: str, endpoint: str, query_params: dict = None,
                     request_body: dict = None, extra_headers: dict = None) -> dict:

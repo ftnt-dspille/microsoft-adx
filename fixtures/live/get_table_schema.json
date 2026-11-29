@@ -1,0 +1,25 @@
+{
+  "table": "SigninLogs",
+  "columns": {
+    "TimeGenerated": "datetime",
+    "UserPrincipalName": "string",
+    "UserDisplayName": "string",
+    "IPAddress": "string",
+    "AppDisplayName": "string",
+    "ResultType": "string",
+    "Location": "string",
+    "ConditionalAccessStatus": "string",
+    "RiskLevelDuringSignIn": "string"
+  },
+  "column_order": [
+    "TimeGenerated",
+    "UserPrincipalName",
+    "UserDisplayName",
+    "IPAddress",
+    "AppDisplayName",
+    "ResultType",
+    "Location",
+    "ConditionalAccessStatus",
+    "RiskLevelDuringSignIn"
+  ]
+}

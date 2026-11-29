@@ -1,25 +1,21 @@
 #!/usr/bin/env python3
-"""Capture what a FortiSOAR box returns from the ADX connector when the cluster cannot be reached.
+"""Capture live Azure Data Explorer responses from a FortiSOAR box into the fixtures.
 
-The lab has no Azure Data Explorer cluster, so success mocks are synthetic (fixtures/synthetic/).
-The one error path a lab can produce for real is Entra ID refusing the client secret: every
-operation acquires its token before it touches the cluster, so a throwaway configuration with a
-wrong secret captures the live 401 text for all eight operations and the 401 status class. Those
-captures land in fixtures/live/. The 400, 403, 404 and 429 classes are synthetic.
+Runs every operation against a real cluster through the box's connector configuration, keeps the raw
+result in a local capture directory (never tracked), and writes sanitized copies into fixtures/live/.
 
-Usage (lab env loaded with envrun, never sourced):
-  envrun <env-file> -- python tools/capture_adx.py auth-error
-  envrun <env-file> -- python tools/capture_adx.py sweep      # every op once, no configuration -> docs/live-record.json
-  envrun <env-file> -- python tools/capture_adx.py branches   # the sample playbooks once each, live
-  python tools/capture_adx.py sanitize-check   # refuses real tenant strings in fixtures
+Usage (credentials are read from the environment, never printed; load them with envrun):
+  envrun <env-file> -- python tools/capture_adx.py config       # default configuration, real cluster
+  envrun <env-file> -- python tools/capture_adx.py capture      # good sweep, then the error sweep on a
+                                                                # database that does not exist; writes fixtures
+  python tools/capture_adx.py sanitize-check                    # refuses real strings in fixtures/
 
-Env keys read (never printed): M365_TENANT_ID, M365_CLIENT_ID, plus ADX_CAPTURE_REAL_STRINGS (comma list).
-The box alias defaults to 159 (override with PYFSR_INSTANCE).
-
-The lab has no Azure Data Explorer cluster and the box has no ADX configuration, so sweep and branches record
-what the box really returns (no configuration, cannot connect) as blocked or unreachable. Nothing is a pass
-here unless a live cluster answers. sweep and branches read optional LIVE_PARAMS (gitignored JSON: database,
-table, timestamp_column, query) and write LIVE_RUNS_DIR/<connector>-runs.json (local, with timestamps).
+Environment:
+  ADX_CLUSTER_URL       https://<cluster-name>.<region>.kusto.windows.net
+  M365_TENANT_ID, M365_CLIENT_ID, M365_CLIENT_SECRET   the app registration (Viewer + Ingestor on socdb)
+  ADX_CAPTURE_REAL_STRINGS   optional comma list of extra strings to scrub (cluster name, user names)
+  PYFSR_INSTANCE        box alias (default 159)
+  ADX_CAPTURES          local directory for raw captures (default ./adx-captures, gitignore it)
 """
 from __future__ import annotations
 
@@ -28,62 +24,79 @@ import os
 import re
 import sys
 import time
-from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURES = ROOT / "fixtures" / "live"
 CONNECTOR = "microsoft-adx-v2"
-VERSION = "3.0.1"
-CONFIG = "M365 Lab ADX (bad secret, capture)"
-CLUSTER = "https://contoso.kusto.windows.net"  # placeholder: the token request fails before the cluster is reached
+VERSION = "3.1.3"
+CONFIG = "ADX Lab socdb"
+BAD_CONFIG = "ADX Lab nosuchdb"
+DATABASE = "socdb"
+PLACEHOLDER_CLUSTER = "https://contoso.kusto.windows.net"
 
-CALLS = {
+#: operation -> parameters for the success sweep (the seeded socdb tables)
+SWEEP_PARAMS = {
     "health_check": {},
-    "execute_query": {"query": "print One=1"},
-    "execute_management_command": {"command": ".show databases"},
-    "ingest_inline": {"database": "db", "table": "t", "data": "a,b", "data_format": "CSV"},
+    "execute_query": {"query": "SigninLogs | summarize Logins=count() by ResultType | order by Logins desc | take 5"},
+    "execute_management_command": {"command": ".show tables | project TableName, Folder"},
+    "ingest_inline": {"table": "AdxConnectorProbe",
+                      "data": "2000-01-01T00:00:00Z,probe-user@example.com,203.0.113.10\n"
+                              "2000-01-01T00:01:00Z,probe-user@example.com,203.0.113.11",
+                      "data_format": "CSV"},
     "list_databases": {},
-    "list_tables": {"database": "db"},
-    "get_table_schema": {"table": "t", "database": "db"},
+    "list_tables": {"database": DATABASE},
+    "get_table_schema": {"table": "SigninLogs", "database": DATABASE},
     "execute_api_request": {"endpoint": "/v1/rest/query", "method": "POST",
-                            "request_body": {"csl": "print One=1"}},
+                            "request_body": {"db": DATABASE, "csl": "DeviceEvents | count"}},
+    "get_database_options": {},
+    "get_table_options": {"database": DATABASE},
 }
+
+def _as_bad_database(params: dict) -> dict:
+    """The success parameters with every database pointed at a database that does not exist."""
+    out = {}
+    for key, value in params.items():
+        if key == "database":
+            out[key] = "nosuchdb"
+        elif key == "request_body" and isinstance(value, dict):
+            out[key] = dict(value, db="nosuchdb")
+        else:
+            out[key] = value
+    return out
+
+
+#: error provocations on the bad database (the cluster refuses: Entity ID 'nosuchdb' was not found)
+ERROR_PARAMS = {op: _as_bad_database(params) for op, params in SWEEP_PARAMS.items()}
+#: operations that never touch a database: provoked against a cluster that does not exist
+CLUSTER_ERROR_OPS = ("list_databases", "get_database_options")
+MISSING_CLUSTER = "https://adx-missing-cluster.eastus.kusto.windows.net"
+
+
+def _env(name: str) -> str:
+    value = os.environ.get(name, "").strip()
+    if not value:
+        sys.exit("missing environment variable: " + name)
+    return value
 
 
 def real_strings() -> list[str]:
-    values = [os.environ.get("M365_TENANT_ID", ""), os.environ.get("M365_CLIENT_ID", "")]
+    values = [os.environ.get("M365_TENANT_ID", ""), os.environ.get("M365_CLIENT_ID", ""),
+              os.environ.get("M365_CLIENT_SECRET", ""), os.environ.get("ADX_CLUSTER_URL", "")]
     values += [x for x in os.environ.get("ADX_CAPTURE_REAL_STRINGS", "").split(",") if x.strip()]
+    host = re.sub(r"^https?://", "", os.environ.get("ADX_CLUSTER_URL", "")).split(".")[0]
+    values.append(host)
     return [v.strip().lower() for v in values if v and v.strip()]
 
 
 def sanitize(text: str) -> str:
     for value in real_strings():
         text = re.sub(re.escape(value), "redacted", text, flags=re.I)
-    text = re.sub(r"(?i)\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b", "00000000-0000-0000-0000-000000000000", text)
-    text = re.sub(r"20\d{2}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:\.\d+)?Z?", "2000-01-01 00:00:00Z", text)
+    text = re.sub(r"(?i)\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b",
+                  "00000000-0000-0000-0000-000000000000", text)
+    text = re.sub(r"[a-z0-9-]+\.[a-z0-9-]+\.kusto\.windows\.net", "contoso.kusto.windows.net", text, flags=re.I)
+    text = re.sub(r"20\d{2}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:\.\d+)?Z?", "2000-01-01T00:00:00Z", text)
     return text
-
-
-LIVE_PARAMS_DEFAULT = (Path.home() / "PycharmProjects" / "Miscellaneous" / "fortisoar" / "scratch"
-                       / "live-params" / "microsoft-adx-v2.json")
-LIVE_RUNS_DIR = (Path.home() / "PycharmProjects" / "Miscellaneous" / "fortisoar" / "scratch" / "live-runs")
-RECORD = ROOT / "docs" / "live-record.json"
-NOT_VERIFIABLE = "ADX is not live-verifiable on this tenant (no cluster, no configuration on the box): "
-#: every operation in info.json: the eight above plus the two picker operations
-SWEEP = list(CALLS.items()) + [("get_database_options", {}), ("get_table_options", {"database": "db"})]
-
-
-def _load_params() -> dict:
-    path = Path(os.environ.get("LIVE_PARAMS", str(LIVE_PARAMS_DEFAULT)))
-    values = json.loads(path.read_text()) if path.exists() else {}
-    return {"database": values.get("database", "db"), "table": values.get("table", "t"),
-            "timestamp_column": values.get("timestamp_column", "Timestamp"),
-            "query": values.get("query", "print One=1")}
-
-
-def _now() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
 def client():
@@ -91,161 +104,101 @@ def client():
     return InstanceRegistry.load().client(os.environ.get("PYFSR_INSTANCE", "159"))
 
 
-def _scrub_reason(text: str) -> str:
-    text = str(text).split("  Connector ::")[0].strip()
-    for value in real_strings():
-        text = re.sub(re.escape(value), "<redacted>", text, flags=re.I)
-    text = re.sub(r"(?i)[a-z0-9._%+-]+@[a-z0-9.-]+", "<upn>", text)
-    text = re.sub(r"(?i)[a-z0-9-]+\.kusto\.windows\.net", "<cluster>", text)
-    text = re.sub(r"(?i)[a-z0-9-]+\.onmicrosoft\.com", "<tenant>", text)
-    text = re.sub(r"\b\d{1,3}(?:\.\d{1,3}){3}\b", "<ip>", text)
-    text = re.sub(r"(?i)\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b", "<guid>", text)
-    text = re.sub(r"\b20\d{2}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:\.\d+)?Z?", "<timestamp>", text)
-    return re.sub(r"\s+", " ", text)[:300]
+def config_body(database: str, cluster: str = None) -> dict:
+    return {
+        "cluster_url": cluster or _env("ADX_CLUSTER_URL"),
+        "tenant_id": _env("M365_TENANT_ID"),
+        "client_id": _env("M365_CLIENT_ID"),
+        "client_secret": _env("M365_CLIENT_SECRET"),
+        "default_database": database,
+        "authority_host": "",
+        "verify_ssl": True,
+        "timeout": "60",
+    }
 
 
-def _execute(c, op: str, params: dict, attempts: int = 3):
-    """One call with no configuration (the box has none for this connector); transport noise is retried."""
-    msg = ""
-    for attempt in range(attempts):
-        try:
-            c.connectors.execute(CONNECTOR, op, version=VERSION, config=None, params=params)
-            return True, ""
-        except Exception as error:
-            msg = str(error)
-            if not any(marker in msg for marker in ("502", "Bad Gateway", "timed out", "Connection refused")):
-                return False, msg
-            time.sleep(5 * 2 ** attempt)
-    return False, msg
+def _replace_config(c, name: str, body: dict, default: bool) -> None:
+    try:
+        existing = c.connectors.resolve_config(CONNECTOR, name)
+    except Exception:
+        existing = None
+    if existing:
+        c.connectors.delete_configuration(existing)
+    c.connectors.create_configuration(CONNECTOR, body, name=name, default=default, version=VERSION)
 
 
-def _write_record(update: dict) -> None:
-    record = json.loads(RECORD.read_text()) if RECORD.exists() else {}
-    record.update(update)
-    RECORD.parent.mkdir(parents=True, exist_ok=True)
-    RECORD.write_text(json.dumps(record, indent=2) + "\n")
-    if any(v in RECORD.read_text().lower() for v in real_strings()):
-        sys.exit("real tenant string in the live record: refusing")
+def cmd_config(c) -> None:
+    _replace_config(c, CONFIG, config_body(DATABASE), default=True)
+    print("configuration ready:", CONFIG)
 
 
-def _append_local(entry: dict) -> None:
-    LIVE_RUNS_DIR.mkdir(parents=True, exist_ok=True)
-    path = LIVE_RUNS_DIR / (CONNECTOR + "-runs.json")
-    runs = json.loads(path.read_text()) if path.exists() else []
-    runs.append(entry)
-    path.write_text(json.dumps(runs, indent=2) + "\n")
+def _text_of(error: Exception) -> str:
+    return str(error).split("  Connector ::")[0].strip()
 
 
-def cmd_sweep() -> None:
-    c = client()
-    started = _now()
-    calls = []
+def _run(c, config_name: str, params_by_op: dict) -> dict:
     results = {}
-    for op, params in SWEEP:
-        ok, msg = _execute(c, op, params)
-        reason = "" if ok else _scrub_reason(msg)
-        calls.append({"op": op, "at": _now(), "ok": ok, "error": reason})
-        results[op] = (ok, reason)
-        print("OK  " if ok else "ERR ", op, "|", reason[:140] or "returned data")
-    info = json.loads((ROOT / "info.json").read_text())
-    ops = []
-    for op in [o["operation"] for o in info["operations"]]:
-        ok, reason = results.get(op, (False, "not called"))
-        if ok:
-            ops.append({"op": op, "version": VERSION, "status": "pass", "reason": "live call returned data"})
-        else:
-            ops.append({"op": op, "version": VERSION, "status": "blocked",
-                        "reason": NOT_VERIFIABLE + "the live call with no configuration returned: " + reason})
-    _write_record({"connector": CONNECTOR, "version": VERSION, "ops": ops})
-    _append_local({"kind": "sweep", "version": VERSION, "started_at": started, "finished_at": _now(),
-                   "calls": calls})
-    print("ops:", sum(o["status"] == "pass" for o in ops), "pass of", len(ops))
-
-
-#: sample playbook name -> inputs (keys from _load_params)
-BRANCHES = [
-    ("ADX Table Health Check", {"table": "table", "database": "database", "timestamp_column": "timestamp_column"}),
-    ("ADX Query Triage", {"query": "query", "database": "database"}),
-]
-
-
-def cmd_branches() -> None:
-    c = client()
-    values = _load_params()
-    results = []
-    runs_log = []
-    for name, keys in BRANCHES:
-        env = {k: values[v] for k, v in keys.items()}
-        rows = c.playbooks.find(name=name) or []
-        if len(rows) != 1:
-            results.append({"playbook": name, "status": "unreachable", "run_pk": None,
-                            "reason": NOT_VERIFIABLE + "playbook not found on the box (%d matches)" % len(rows)})
-            continue
-        started = _now()
+    for op, params in params_by_op.items():
         try:
-            run = c.playbooks.run_and_wait(playbook_uuid=rows[0]["uuid"], env=env, timeout=180, poll_interval=3)
+            res = c.connectors.execute(CONNECTOR, op, version=VERSION, config=config_name, params=params)
+            results[op] = {"ok": True, "data": res.data}
         except Exception as error:
-            results.append({"playbook": name, "status": "unreachable", "run_pk": None,
-                            "reason": NOT_VERIFIABLE + _scrub_reason(str(error))})
-            runs_log.append({"playbook": name, "started_at": started, "error": _scrub_reason(str(error))})
-            continue
-        steps = [(s.name, s.status) for s in (run.steps or [])]
-        failed_row = next(((s.name, s.result_preview) for s in (run.steps or []) if s.status == "failed"),
-                          (None, None))
-        failed = failed_row[0]
-        if run.status == "finished":
-            status, reason = "pass", "finished"
-        else:
-            status = "unreachable"
-            reason = NOT_VERIFIABLE + "run %s at step %s: %s" % (
-                run.status, failed, _scrub_reason(failed_row[1] or str(run.failure or "")) or "no step text")
-        results.append({"playbook": name, "status": status, "run_pk": run.pk, "reason": reason})
-        runs_log.append({"playbook": name, "started_at": started, "finished_at": _now(), "run_pk": run.pk,
-                         "status": run.status, "steps": steps, "reason": reason})
-        print("RUN", name, run.pk, run.status, failed)
-    _write_record({"connector": CONNECTOR, "version": VERSION, "branches": results})
-    _append_local({"kind": "branches", "version": VERSION, "runs": runs_log})
-    print("branches:", sum(r["status"] == "pass" for r in results), "pass of", len(results))
+            results[op] = {"ok": False, "error": _text_of(error)}
+        print("OK " if results[op]["ok"] else "ERR", op, "" if results[op]["ok"] else results[op]["error"][:160])
+    return results
 
 
 def _write(path: Path, body: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    text = sanitize(json.dumps(body, indent=2)) + "\n"
-    path.write_text(text)
+    path.write_text(sanitize(json.dumps(body, indent=2)) + "\n")
 
 
-def cmd_auth_error() -> None:
-    from pyfsr.instances import InstanceRegistry
-    c = InstanceRegistry.load().client(os.environ.get("PYFSR_INSTANCE", "159"))
-    body = {"tenant_id": os.environ["M365_TENANT_ID"], "client_id": os.environ["M365_CLIENT_ID"],
-            "client_secret": "not-the-secret", "cluster_url": CLUSTER, "default_database": "",
-            "verify_ssl": True, "timeout": 30}
-    c.connectors.create_configuration(CONNECTOR, body, name=CONFIG, default=False)
+def _only_config(c, name: str, body: dict) -> None:
+    """Leave exactly one configuration on the box: the box refuses to run an action while two
+    configurations of the connector are marked default, so the error sweep runs alone."""
+    for row in c.connectors.configurations(CONNECTOR):
+        c.connectors.delete_configuration(row.id)
+    c.connectors.create_configuration(CONNECTOR, body, name=name, default=True, version=VERSION)
+    c.connectors.clear_cache()  # the client caches configuration ids: a stale id runs the wrong database
+
+
+def cmd_capture(c) -> None:
+    raw_dir = Path(os.environ.get("ADX_CAPTURES", str(ROOT / "adx-captures")))
+    raw_dir.mkdir(parents=True, exist_ok=True)
+    # Each pass gets its own configuration name: a name reused across passes can resolve to a stale configuration.
+    stamp = str(int(time.time()))
+    good_name = CONFIG + " " + stamp
+    bad_name = BAD_CONFIG + " " + stamp
+    missing_name = "ADX Lab missing cluster " + stamp
+    _only_config(c, good_name, config_body(DATABASE))
     try:
-        for op, params in CALLS.items():
-            try:
-                c.connectors.execute(CONNECTOR, op, version=VERSION, config=CONFIG, params=params)
-                sys.exit("unexpected success for %s" % op)
-            except SystemExit:
-                raise
-            except Exception as error:
-                text = str(error).split("  Connector ::")[0].strip()
-                _write(FIXTURES / "errors" / (op + ".json"),
-                       {"op": op, "source": "live", "error": text,
-                        "path": "Entra ID token request (the cluster is not reached)"})
-                print("LIVE", op, text[:100])
-        first = CALLS["health_check"]
-        try:
-            c.connectors.execute(CONNECTOR, "health_check", version=VERSION, config=CONFIG, params=first)
-        except Exception as error:
-            text = str(error).split("  Connector ::")[0].strip()
-            _write(FIXTURES / "status" / "401.json",
-                   {"status": "401", "op": "health_check", "source": "live", "error": text})
+        good = _run(c, good_name, SWEEP_PARAMS)
+        # A pass that reads the default database must not return data: the leak guard below refuses to continue.
+        _only_config(c, bad_name, config_body("nosuchdb"))
+        bad_params = {op: p for op, p in ERROR_PARAMS.items() if op not in CLUSTER_ERROR_OPS}
+        for attempt in range(4):
+            bad = _run(c, bad_name, bad_params)
+            leaked = [op for op, outcome in bad.items() if outcome["ok"]]
+            if not leaked:
+                break
+        if leaked:
+            sys.exit("bad-database pass returned data for " + ", ".join(leaked) + ": refusing to write error fixtures")
+        _only_config(c, missing_name, config_body(DATABASE, MISSING_CLUSTER))
+        bad.update(_run(c, missing_name, {op: ERROR_PARAMS[op] for op in CLUSTER_ERROR_OPS}))
     finally:
-        cfg_id = c.connectors.resolve_config(CONNECTOR, CONFIG)
-        if cfg_id:
-            c.connectors.delete_configuration(cfg_id)
-            print("REMOVED", CONFIG)
+        _only_config(c, CONFIG, config_body(DATABASE))
+    (raw_dir / "sweep-good.json").write_text(json.dumps(good, indent=2, default=str) + "\n")
+    (raw_dir / "sweep-bad.json").write_text(json.dumps(bad, indent=2, default=str) + "\n")
+    for op, outcome in good.items():
+        if outcome["ok"]:
+            _write(FIXTURES / (op + ".json"), outcome["data"])
+    for op, outcome in bad.items():
+        if not outcome["ok"]:
+            _write(FIXTURES / "errors" / (op + ".json"),
+                   {"op": op, "source": "live", "error": outcome["error"],
+                    "path": "database nosuchdb on the live cluster"})
+    print("fixtures written:", sum(o["ok"] for o in good.values()), "success,",
+          sum(not o["ok"] for o in bad.values()), "error")
 
 
 def cmd_sanitize_check() -> None:
@@ -261,6 +214,10 @@ def cmd_sanitize_check() -> None:
 
 if __name__ == "__main__":
     command = sys.argv[1] if len(sys.argv) > 1 else ""
-    {"auth-error": cmd_auth_error, "sanitize-check": cmd_sanitize_check,
-     "sweep": cmd_sweep, "branches": cmd_branches}.get(
-        command, lambda: sys.exit(__doc__))()
+    if command == "sanitize-check":
+        cmd_sanitize_check()
+    elif command in ("config", "capture"):
+        handler = {"config": cmd_config, "capture": cmd_capture}[command]
+        handler(client())
+    else:
+        sys.exit(__doc__)

@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from .connections import ADXClient, ConnectorError, json_object
 
-# Ingest formats that accept inline text data. Parquet/AVRO/ORC need binary
+# Streaming formats that accept inline text data. Parquet/AVRO/ORC need binary
 # payloads and are deliberately not offered for inline ingestion.
-INLINE_FORMATS = ('CSV', 'CSV23', 'JSON', 'MULTILINEJSON', 'TSV', 'SCSV', 'SOHSV', 'TXT')
+INLINE_FORMATS = ('CSV', 'JSON', 'MULTILINEJSON', 'TSV', 'SCSV', 'SOHSV', 'TXT')
 
 
 def _client(config):
@@ -65,16 +65,12 @@ def ingest_inline(config, params, **_):
     data_format = (params.get('data_format') or 'CSV').strip().upper()
     if data_format not in INLINE_FORMATS:
         raise ConnectorError('data_format must be one of: {0}'.format(', '.join(INLINE_FORMATS)))
-    tags = params.get('tags')
-    if isinstance(tags, str):
-        tags = [part.strip() for part in tags.split(',') if part.strip()]
     return client.ingest_inline(
         database=params.get('database') or config.get('default_database'),
         table=params.get('table'),
         source=params.get('data'),
         data_format=data_format,
         mapping_name=params.get('mapping_name') or None,
-        tags=tags,
     )
 
 
@@ -99,12 +95,15 @@ def list_tables(config, params, **_):
 
 
 def get_table_schema(config, params, **_):
+    """Column names and types from `['table'] | getschema` (the query endpoint; .show ... cslschema has one string row)."""
     client = _client(config)
     table = (params.get('table') or '').strip()
     if not table:
         raise ConnectorError('table is required')
-    result = client.management('.show table {0} cslschema'.format(table),
-                               database=params.get('database'))
+    if "'" in table or '\\' in table:
+        raise ConnectorError('table name must not contain quotes or backslashes')
+    result = client.query("['{0}'] | getschema | project ColumnName, ColumnOrdinal, ColumnType".format(table),
+                          database=params.get('database'))
     records = result['primary']['records']
     columns = {}
     for record in records:

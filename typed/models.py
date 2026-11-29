@@ -37,9 +37,8 @@ class IngestInlineInput(_Model):
     database: Optional[str] = None
     table: str = Field(min_length=1)
     data: str = Field(min_length=1)
-    data_format: Literal["CSV", "CSV23", "JSON", "MULTILINEJSON", "TSV", "SCSV", "SOHSV", "TXT"] = "CSV"
+    data_format: Literal["CSV", "JSON", "MULTILINEJSON", "TSV", "SCSV", "SOHSV", "TXT"] = "CSV"
     mapping_name: Optional[str] = None
-    tags: Optional[Union[list[str], str]] = None
 
 
 class ListTablesInput(_Model):
@@ -94,10 +93,10 @@ class TablesOutput(_Model):
 
 class IngestOutput(_Model):
     ingestion_status: Optional[str] = None
-    operation_id: Optional[str] = None
+    rows_ingested: int = 0
     database: str
     table: str
-    raw: dict[str, Any] = {}
+    raw: list[dict[str, Any]] = []
 
 
 class OptionList(RootModel[list[str]]):

@@ -1,5 +1,0 @@
-{
-  "status": "403",
-  "source": "synthetic",
-  "error": "POST /v1/rest/query returned HTTP 403 Forbidden: Principal lacks the database viewer role on database SampleDB"
-}
