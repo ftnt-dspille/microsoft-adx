@@ -1,3 +1,8 @@
+## 3.1.4
+
+- Fix: the token cache is keyed by the client secret as well as the tenant, client and cluster (as a SHA-256 digest; the
+  secret is never stored). A configuration with a wrong secret used to reuse another configuration's still-valid token.
+
 # Release notes
 
 ## 3.1.3

@@ -8,7 +8,7 @@ import json
 import pytest
 from conftest import CONNECTOR_DIR, make_client
 
-from adx.connections import ADXClient, ConnectorError, parse_tables
+from adx.connections import ADXClient, ConnectorError, _token_cache, parse_tables
 from adx.operations import operations
 
 
@@ -49,6 +49,15 @@ def test_token_is_cached_across_operations(config, fake):
     execute_query(config, {'query': 'print One=1'})
     list_databases(config, {})
     assert fake.token_hits == 1, 'the second operation must reuse the cached token'
+
+
+def test_a_different_secret_never_reuses_a_cached_token(config, fake):
+    from adx.operations import list_databases
+    list_databases(config, {})  # caches the token for the configured secret
+    real = make_client(config)
+    other = make_client(dict(config, client_secret='not-the-real-secret'))
+    assert real._token_key() != other._token_key(), 'a wrong secret must not share the cached token'
+    assert config['client_secret'] not in repr(list(_token_cache)), 'the cache holds a digest, not the secret'
 
 
 def test_v2_scope_rejected_falls_back_to_v1(config, fake):

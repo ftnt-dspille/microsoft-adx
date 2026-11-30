@@ -1,7 +1,7 @@
 {
   "name": "microsoft-adx-v2",
   "label": "Microsoft Azure Data Explorer v2",
-  "version": "3.1.3",
+  "version": "3.1.4",
   "description": "Microsoft Azure Data Explorer (Kusto) connector. Runs KQL queries and management commands against a cluster through the Kusto REST API, streams inline data into tables, inspects databases, tables and schemas, and can call any REST endpoint on the cluster. Authenticates with a Microsoft Entra ID app registration (client credentials: tenant ID, client ID, client secret); grant the app Database User (or higher) rights on the target databases. Operations: execute KQL query, execute management command, ingest inline data (CSV, JSON, TSV and other text formats), list databases, list tables, get table schema, and execute API request: any /v1/rest endpoint on the configured cluster, so new REST capabilities are usable without a connector update.",
   "publisher": "Fortinet",
   "category": "Analytics and SIEM",

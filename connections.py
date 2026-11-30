@@ -20,6 +20,7 @@ without knowing table naming.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import threading
 import time
@@ -238,9 +239,15 @@ class ADXClient:
             last_error = 'HTTP {0}: {1}'.format(response.status_code, detail)
         raise ConnectorError('Could not get an access token for the cluster: {0}'.format(last_error))
 
+    def _token_key(self) -> tuple:
+        # The secret is part of the key (as a digest, never stored in clear): a configuration with the same tenant,
+        # client and cluster but a wrong secret must be refused by Entra, not served another configuration's token.
+        fingerprint = hashlib.sha256(str(self.client_secret or '').encode('utf-8')).hexdigest()
+        return (self.authority_host, self.tenant_id.lower(), self.client_id.lower(), self.cluster, fingerprint)
+
     def get_token(self) -> str:
         """A cached access token, refreshed before expiry."""
-        key = (self.authority_host, self.tenant_id.lower(), self.client_id.lower(), self.cluster)
+        key = self._token_key()
         with _token_lock:
             cached = _token_cache.get(key)
             if cached and cached['expires_at'] - _TOKEN_REFRESH_MARGIN > time.time():
