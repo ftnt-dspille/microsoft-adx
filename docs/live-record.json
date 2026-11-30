@@ -1,123 +1,163 @@
 {
   "connector": "microsoft-adx-v2",
-  "version": "3.1.3",
-  "ops_total": 15,
+  "version": "3.1.4",
+  "ops_total": 18,
   "ops": [
     {
       "op": "health_check",
-      "version": "3.1.3",
+      "version": "3.1.4",
       "status": "ok",
       "note": "default database",
       "ref": "op:1"
     },
     {
       "op": "execute_query",
-      "version": "3.1.3",
+      "version": "3.1.4",
       "status": "ok",
       "note": null,
       "ref": "op:2"
     },
     {
       "op": "execute_management_command",
-      "version": "3.1.3",
+      "version": "3.1.4",
       "status": "ok",
       "note": null,
       "ref": "op:3"
     },
     {
       "op": "ingest_inline",
-      "version": "3.1.3",
+      "version": "3.1.4",
       "status": "ok",
       "note": "streaming ingest into the probe table",
       "ref": "op:4"
     },
     {
       "op": "list_databases",
-      "version": "3.1.3",
+      "version": "3.1.4",
       "status": "ok",
       "note": null,
       "ref": "op:5"
     },
     {
       "op": "list_tables",
-      "version": "3.1.3",
+      "version": "3.1.4",
       "status": "ok",
       "note": null,
       "ref": "op:6"
     },
     {
       "op": "get_table_schema",
-      "version": "3.1.3",
+      "version": "3.1.4",
       "status": "ok",
       "note": null,
       "ref": "op:7"
     },
     {
       "op": "execute_api_request",
-      "version": "3.1.3",
+      "version": "3.1.4",
       "status": "ok",
       "note": null,
       "ref": "op:8"
     },
     {
       "op": "get_database_options",
-      "version": "3.1.3",
+      "version": "3.1.4",
       "status": "ok",
       "note": null,
       "ref": "op:9"
     },
     {
       "op": "get_table_options",
-      "version": "3.1.3",
+      "version": "3.1.4",
       "status": "ok",
       "note": null,
       "ref": "op:10"
     },
     {
       "op": "execute_query",
-      "version": "3.1.3",
+      "version": "3.1.4",
       "status": "expected-error",
       "note": "a database that does not exist is refused",
       "ref": "op:11",
-      "id": "execute_query_bad_database"
+      "id": "execute_query_bad_database",
+      "error_match": "typed",
+      "error": "HTTP 400 BadRequest_EntityNotFound APIError: POST /v1/rest/query returned HTTP 400 : Entity ID 'nosuchdb' of kind 'Database' was not found. (permanent) Connector :: microsoft-adx-v2V3.1.4"
     },
     {
       "op": "list_tables",
-      "version": "3.1.3",
+      "version": "3.1.4",
       "status": "expected-error",
       "note": null,
       "ref": "op:12",
-      "id": "list_tables_bad_database"
+      "id": "list_tables_bad_database",
+      "error_match": "typed",
+      "error": "HTTP 400 BadRequest_EntityNotFound APIError: POST /v1/rest/mgmt returned HTTP 400 : Entity ID '[DB nosuchdb v?.?]' of kind 'Database' was not found. (permanent) Connector :: microsoft-adx-v2V3.1.4"
     },
     {
       "op": "get_table_schema",
-      "version": "3.1.3",
+      "version": "3.1.4",
       "status": "expected-error",
       "note": null,
       "ref": "op:13",
-      "id": "get_table_schema_bad_database"
+      "id": "get_table_schema_bad_database",
+      "error_match": "typed",
+      "error": "HTTP 400 BadRequest_EntityNotFound APIError: POST /v1/rest/query returned HTTP 400 : Entity ID 'nosuchdb' of kind 'Database' was not found. (permanent) Connector :: microsoft-adx-v2V3.1.4"
     },
     {
       "op": "get_table_options",
-      "version": "3.1.3",
+      "version": "3.1.4",
       "status": "expected-error",
       "note": null,
       "ref": "op:14",
-      "id": "get_table_options_bad_database"
+      "id": "get_table_options_bad_database",
+      "error_match": "typed",
+      "error": "HTTP 400 BadRequest_EntityNotFound APIError: POST /v1/rest/mgmt returned HTTP 400 : Entity ID '[DB nosuchdb v?.?]' of kind 'Database' was not found. (permanent) Connector :: microsoft-adx-v2V3.1.4"
     },
     {
       "op": "execute_api_request",
-      "version": "3.1.3",
+      "version": "3.1.4",
       "status": "expected-error",
       "note": null,
       "ref": "op:15",
-      "id": "execute_api_request_bad_database"
+      "id": "execute_api_request_bad_database",
+      "error_match": "typed",
+      "error": "HTTP 400 BadRequest_EntityNotFound APIError: POST /v1/rest/query returned HTTP 400 : Entity ID 'nosuchdb' of kind 'Database' was not found. (permanent) Connector :: microsoft-adx-v2V3.1.4"
+    },
+    {
+      "op": "list_tables",
+      "version": "3.1.4",
+      "status": "expected-error",
+      "note": "wrong client secret: Entra refuses it (AADSTS7000215); FortiSOAR reports the wrapper as HTTP 400",
+      "ref": "op:16",
+      "id": "list_tables_bad_secret",
+      "error_match": "typed",
+      "error": "HTTP 400 APIError: Could not get an access token for the cluster: HTTP 401: AADSTS7000215: Invalid client secret provided. Ensure the secret being sent in the request is the client secret value, not the client..."
+    },
+    {
+      "op": "health_check",
+      "version": "3.1.4",
+      "status": "expected-error",
+      "note": "the configuration's default database does not exist; a read against it is refused",
+      "ref": "op:17",
+      "id": "health_check_missing_default_database",
+      "error_match": "typed",
+      "error": "HTTP 400 BadRequest_EntityNotFound APIError: POST /v1/rest/query returned HTTP 400 : Entity ID 'soc-no-such-database' of kind 'Database' was not found. (permanent) Connector :: microsoft-adx-v2V3.1.4"
+    },
+    {
+      "op": "execute_management_command",
+      "version": "3.1.4",
+      "status": "expected-error",
+      "note": "management command under the missing default database: refused",
+      "ref": "op:18",
+      "id": "execute_management_command_missing_default_database",
+      "error_match": "typed",
+      "error": "HTTP 400 BadRequest_EntityNotFound APIError: POST /v1/rest/mgmt returned HTTP 400 : Entity ID '[DB soc-no-such-database v?.?]' of kind 'Database' was not found. (permanent) Connector :: microsoft-adx-v2V3.1.4"
     }
   ],
   "branches": [
     {
       "branch": "health_ok",
-      "version": "3.1.3",
+      "version": "3.1.4",
       "status": "finished",
       "expected_outcome": "ok",
       "result": "live",
@@ -125,7 +165,7 @@
     },
     {
       "branch": "health_table_missing",
-      "version": "3.1.3",
+      "version": "3.1.4",
       "status": "finished",
       "expected_outcome": "table_missing",
       "result": "live",
@@ -133,7 +173,7 @@
     },
     {
       "branch": "health_missing_column",
-      "version": "3.1.3",
+      "version": "3.1.4",
       "status": "finished",
       "expected_outcome": "schema_missing_column",
       "result": "live",
@@ -141,7 +181,7 @@
     },
     {
       "branch": "triage_hits",
-      "version": "3.1.3",
+      "version": "3.1.4",
       "status": "finished",
       "expected_outcome": "hits",
       "result": "live",
@@ -149,7 +189,7 @@
     },
     {
       "branch": "triage_no_hits",
-      "version": "3.1.3",
+      "version": "3.1.4",
       "status": "finished",
       "expected_outcome": "no_hits",
       "result": "live",

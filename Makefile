@@ -34,8 +34,17 @@ test: setup
 seed: setup
 	$(ENVRUN) $(PYTHON) tools/seed_adx.py
 
+# The lab cluster is stopped between runs (it bills while running). `make live` starts it, runs the suite, and stops
+# it on exit, including on a failed run or an interrupt. The name and resource group come from scratch/cluster.env
+# (gitignored): ADX_CLUSTER_RG and ADX_CLUSTER_NAME. Needs the az CLI signed in to the lab subscription.
+-include scratch/cluster.env
+
 live: setup
 	@test -n "$(INSTANCE)" || { echo "usage: make live INSTANCE=<pyfsr-alias>" >&2; exit 2; }
+	@test -n "$(ADX_CLUSTER_NAME)" && test -n "$(ADX_CLUSTER_RG)" || { echo "set ADX_CLUSTER_RG and ADX_CLUSTER_NAME in scratch/cluster.env" >&2; exit 2; }
+	@trap 'az kusto cluster stop -g "$(ADX_CLUSTER_RG)" -n "$(ADX_CLUSTER_NAME)" --only-show-errors >/dev/null 2>&1; echo "live: cluster stop requested" >&2' EXIT; \
+	for i in $$(seq 1 60); do st=$$(az kusto cluster show -g "$(ADX_CLUSTER_RG)" -n "$(ADX_CLUSTER_NAME)" --query state -o tsv 2>/dev/null); case "$$st" in Starting|Stopping) sleep 10;; *) break;; esac; done; \
+	az kusto cluster start -g "$(ADX_CLUSTER_RG)" -n "$(ADX_CLUSTER_NAME)" --only-show-errors >/dev/null && \
 	$(ENVRUN) $(PYTHON) -m pyfsr.connector_live --instance $(INSTANCE)
 
 warm: setup
