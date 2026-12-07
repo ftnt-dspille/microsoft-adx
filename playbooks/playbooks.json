@@ -9,11 +9,11 @@
   "data": [
     {
       "@type": "WorkflowCollection",
-      "name": "Sample - Microsoft Azure Data Explorer v2 - 3.1.3",
+      "name": "Sample - Microsoft Azure Data Explorer v2 - 3.1.5",
       "description": "Use-case playbooks for the \"Microsoft Azure Data Explorer v2\" connector: a table health check (existence and schema) and a KQL query triage that branches on whether the query returned rows. Clone these into your own collection before editing; the sample collection is replaced on connector upgrade.",
       "visible": true,
       "image": null,
-      "uuid": "fe81f2ce-0084-59c4-bf6a-c19cb69606a4",
+      "uuid": "72465477-ba4c-5ed7-b227-4020f6f4c9dd",
       "recordTags": [
         "microsoft-adx-v2",
         "Microsoft",
@@ -37,10 +37,10 @@
             "timestamp_column"
           ],
           "synchronous": false,
-          "lastModifyDate": 1795963436,
-          "collection": "/api/3/workflow_collections/fe81f2ce-0084-59c4-bf6a-c19cb69606a4",
+          "lastModifyDate": 1796687181,
+          "collection": "/api/3/workflow_collections/72465477-ba4c-5ed7-b227-4020f6f4c9dd",
           "versions": [],
-          "triggerStep": "/api/3/workflow_steps/5522afb3-c5ac-5943-93e6-9052d64af81f",
+          "triggerStep": "/api/3/workflow_steps/f80580c2-8a95-50ed-9fcc-33692ef1dbde",
           "steps": [
             {
               "@type": "WorkflowStep",
@@ -51,17 +51,23 @@
                   {
                     "name": "table",
                     "type": "string",
-                    "label": "Table Name"
+                    "label": "Table Name",
+                    "formType": "text",
+                    "dataType": "text"
                   },
                   {
                     "name": "database",
                     "type": "string",
-                    "label": "Database"
+                    "label": "Database",
+                    "formType": "text",
+                    "dataType": "text"
                   },
                   {
                     "name": "timestamp_column",
                     "type": "string",
-                    "label": "Timestamp Column"
+                    "label": "Timestamp Column",
+                    "formType": "text",
+                    "dataType": "text"
                   }
                 ],
                 "title": "Run ADX Table Health Check",
@@ -103,7 +109,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/f414d039-bb0d-4e59-9c39-a8f1e880b18a",
               "group": null,
-              "uuid": "5522afb3-c5ac-5943-93e6-9052d64af81f"
+              "uuid": "f80580c2-8a95-50ed-9fcc-33692ef1dbde"
             },
             {
               "@type": "WorkflowStep",
@@ -119,7 +125,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
               "group": null,
-              "uuid": "2e16bd72-20ca-5249-83ac-bb35f0f95da0"
+              "uuid": "c78337f5-ae38-5c58-aa6f-39d36987c6a9"
             },
             {
               "@type": "WorkflowStep",
@@ -128,12 +134,12 @@
               "arguments": {
                 "connector": "microsoft-adx-v2",
                 "operation": "list_tables",
-                "config": "afb7faa1-442e-4406-8c29-13a612ac1143",
+                "config": "",
                 "params": {
                   "database": "{{ vars.database }}"
                 },
                 "mock_result": "{\n  \"data\": {\n    \"tables\": [\n      \"SampleTable\",\n      \"AuditEvents\"\n    ],\n    \"count\": 2\n  },\n  \"status\": \"success\",\n  \"message\": \"\",\n  \"operation\": \"list_tables\"\n}",
-                "version": "3.1.3",
+                "version": "3.1.5",
                 "name": "Microsoft Azure Data Explorer v2",
                 "operationTitle": "List Tables",
                 "step_variables": [],
@@ -144,7 +150,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
               "group": null,
-              "uuid": "a1c23d1f-adb4-5b60-b2ca-9b4418ded09b"
+              "uuid": "0e58e82a-3ac3-5d32-bb81-7bf36e960ba2"
             },
             {
               "@type": "WorkflowStep",
@@ -155,13 +161,13 @@
                   {
                     "option": "Table is in the database",
                     "condition": "{{ vars.table in vars.steps.List_Tables.data.tables }}",
-                    "step_iri": "/api/3/workflow_steps/d47545f7-ceb8-526a-946a-95d91995b2b3",
+                    "step_iri": "/api/3/workflow_steps/f922bb0a-ed21-5ea6-9b73-474306edf0d8",
                     "step_name": "Get Schema"
                   },
                   {
                     "option": "Else",
                     "default": true,
-                    "step_iri": "/api/3/workflow_steps/615be259-13b8-5775-9b64-1cfa17dce8f5",
+                    "step_iri": "/api/3/workflow_steps/4730697b-d30c-5acc-bcb0-78187ec1e94c",
                     "step_name": "Mark Table Missing"
                   }
                 ]
@@ -171,7 +177,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
               "group": null,
-              "uuid": "6ba0f8ff-4e9a-5f73-a056-afcdb386ab19"
+              "uuid": "c9d49797-a43e-5f20-bce3-67972ce9d8d0"
             },
             {
               "@type": "WorkflowStep",
@@ -180,13 +186,13 @@
               "arguments": {
                 "connector": "microsoft-adx-v2",
                 "operation": "get_table_schema",
-                "config": "afb7faa1-442e-4406-8c29-13a612ac1143",
+                "config": "",
                 "params": {
                   "table": "{{ vars.table }}",
                   "database": "{{ vars.database }}"
                 },
                 "mock_result": "{\n  \"data\": {\n    \"table\": \"SampleTable\",\n    \"columns\": {\n      \"Timestamp\": \"datetime\",\n      \"Message\": \"string\"\n    },\n    \"column_order\": [\n      \"Timestamp\",\n      \"Message\"\n    ]\n  },\n  \"status\": \"success\",\n  \"message\": \"\",\n  \"operation\": \"get_table_schema\"\n}",
-                "version": "3.1.3",
+                "version": "3.1.5",
                 "name": "Microsoft Azure Data Explorer v2",
                 "operationTitle": "Get Table Schema",
                 "step_variables": [],
@@ -197,7 +203,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
               "group": null,
-              "uuid": "d47545f7-ceb8-526a-946a-95d91995b2b3"
+              "uuid": "f922bb0a-ed21-5ea6-9b73-474306edf0d8"
             },
             {
               "@type": "WorkflowStep",
@@ -208,13 +214,13 @@
                   {
                     "option": "Timestamp column exists",
                     "condition": "{{ vars.timestamp_column in vars.steps.Get_Schema.data.columns }}",
-                    "step_iri": "/api/3/workflow_steps/061b2287-cd82-5fd3-9048-e37cc263fc9f",
+                    "step_iri": "/api/3/workflow_steps/d8fe6a6b-bf82-5e24-8bdd-21e4d87f86f1",
                     "step_name": "Mark Ok"
                   },
                   {
                     "option": "Else",
                     "default": true,
-                    "step_iri": "/api/3/workflow_steps/2f1acaba-94de-575d-a11f-c60133a769e2",
+                    "step_iri": "/api/3/workflow_steps/f11e930d-8f76-5109-a7d2-0310868af886",
                     "step_name": "Mark Missing Column"
                   }
                 ]
@@ -224,7 +230,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
               "group": null,
-              "uuid": "dfa19cb2-dc95-54fe-b66c-eaf63886b3be"
+              "uuid": "d6b0d959-3464-5376-b5a1-6eb11df79a03"
             },
             {
               "@type": "WorkflowStep",
@@ -240,7 +246,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
               "group": null,
-              "uuid": "061b2287-cd82-5fd3-9048-e37cc263fc9f"
+              "uuid": "d8fe6a6b-bf82-5e24-8bdd-21e4d87f86f1"
             },
             {
               "@type": "WorkflowStep",
@@ -256,7 +262,7 @@
               "left": "540",
               "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
               "group": null,
-              "uuid": "615be259-13b8-5775-9b64-1cfa17dce8f5"
+              "uuid": "4730697b-d30c-5acc-bcb0-78187ec1e94c"
             },
             {
               "@type": "WorkflowStep",
@@ -272,7 +278,7 @@
               "left": "540",
               "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
               "group": null,
-              "uuid": "2f1acaba-94de-575d-a11f-c60133a769e2"
+              "uuid": "f11e930d-8f76-5109-a7d2-0310868af886"
             },
             {
               "@type": "WorkflowStep",
@@ -283,7 +289,7 @@
                 "operation": "no_op",
                 "config": "",
                 "params": {},
-                "version": "3.7.3",
+                "version": "3.7.2",
                 "name": "Utilities",
                 "operationTitle": "Utils: No Operation",
                 "step_variables": [],
@@ -294,126 +300,126 @@
               "left": "540",
               "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
               "group": null,
-              "uuid": "d714095a-466b-5311-9c2b-de777666b891"
+              "uuid": "7197acbe-b486-50dd-aa05-80feeb38f387"
             }
           ],
           "routes": [
             {
               "@type": "WorkflowRoute",
               "name": "Start -> Resolve Inputs",
-              "targetStep": "/api/3/workflow_steps/2e16bd72-20ca-5249-83ac-bb35f0f95da0",
-              "sourceStep": "/api/3/workflow_steps/5522afb3-c5ac-5943-93e6-9052d64af81f",
+              "targetStep": "/api/3/workflow_steps/c78337f5-ae38-5c58-aa6f-39d36987c6a9",
+              "sourceStep": "/api/3/workflow_steps/f80580c2-8a95-50ed-9fcc-33692ef1dbde",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "36dbb280-1bb7-5b74-9eec-6629695fcbcc"
+              "uuid": "fa490c5c-60a7-5e74-8aa8-9a72f573d9c0"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Resolve Inputs -> List Tables",
-              "targetStep": "/api/3/workflow_steps/a1c23d1f-adb4-5b60-b2ca-9b4418ded09b",
-              "sourceStep": "/api/3/workflow_steps/2e16bd72-20ca-5249-83ac-bb35f0f95da0",
+              "targetStep": "/api/3/workflow_steps/0e58e82a-3ac3-5d32-bb81-7bf36e960ba2",
+              "sourceStep": "/api/3/workflow_steps/c78337f5-ae38-5c58-aa6f-39d36987c6a9",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "9dd81f3f-af29-5659-9093-b185e0ab0eb6"
+              "uuid": "be0e44da-4d31-531e-b7ef-9419642eaffe"
             },
             {
               "@type": "WorkflowRoute",
               "name": "List Tables -> Table Exists",
-              "targetStep": "/api/3/workflow_steps/6ba0f8ff-4e9a-5f73-a056-afcdb386ab19",
-              "sourceStep": "/api/3/workflow_steps/a1c23d1f-adb4-5b60-b2ca-9b4418ded09b",
+              "targetStep": "/api/3/workflow_steps/c9d49797-a43e-5f20-bce3-67972ce9d8d0",
+              "sourceStep": "/api/3/workflow_steps/0e58e82a-3ac3-5d32-bb81-7bf36e960ba2",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "794775c6-c700-591e-936d-1487ad75c7a2"
+              "uuid": "018c4b57-ad5b-5a16-b424-c120463d2586"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Table Exists -> Get Schema",
-              "targetStep": "/api/3/workflow_steps/d47545f7-ceb8-526a-946a-95d91995b2b3",
-              "sourceStep": "/api/3/workflow_steps/6ba0f8ff-4e9a-5f73-a056-afcdb386ab19",
+              "targetStep": "/api/3/workflow_steps/f922bb0a-ed21-5ea6-9b73-474306edf0d8",
+              "sourceStep": "/api/3/workflow_steps/c9d49797-a43e-5f20-bce3-67972ce9d8d0",
               "label": "Table is in the database",
               "isExecuted": false,
               "group": null,
-              "uuid": "7fed2526-490c-559a-83ce-57a14abbc838"
+              "uuid": "46a544cf-d764-576d-924d-aa30ccedc9ab"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Table Exists -> Mark Table Missing",
-              "targetStep": "/api/3/workflow_steps/615be259-13b8-5775-9b64-1cfa17dce8f5",
-              "sourceStep": "/api/3/workflow_steps/6ba0f8ff-4e9a-5f73-a056-afcdb386ab19",
+              "targetStep": "/api/3/workflow_steps/4730697b-d30c-5acc-bcb0-78187ec1e94c",
+              "sourceStep": "/api/3/workflow_steps/c9d49797-a43e-5f20-bce3-67972ce9d8d0",
               "label": "Else",
               "isExecuted": false,
               "group": null,
-              "uuid": "cd95d7b0-ee9d-5cfe-b3bd-2339ab141551"
+              "uuid": "1b3ac052-6026-571e-9054-a0e796adc561"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Get Schema -> Column Present",
-              "targetStep": "/api/3/workflow_steps/dfa19cb2-dc95-54fe-b66c-eaf63886b3be",
-              "sourceStep": "/api/3/workflow_steps/d47545f7-ceb8-526a-946a-95d91995b2b3",
+              "targetStep": "/api/3/workflow_steps/d6b0d959-3464-5376-b5a1-6eb11df79a03",
+              "sourceStep": "/api/3/workflow_steps/f922bb0a-ed21-5ea6-9b73-474306edf0d8",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "eef9776e-d38e-59bd-a2ad-972e5b3aa763"
+              "uuid": "f60f1494-3a2e-5a95-9700-a87b77a9a1c5"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Column Present -> Mark Ok",
-              "targetStep": "/api/3/workflow_steps/061b2287-cd82-5fd3-9048-e37cc263fc9f",
-              "sourceStep": "/api/3/workflow_steps/dfa19cb2-dc95-54fe-b66c-eaf63886b3be",
+              "targetStep": "/api/3/workflow_steps/d8fe6a6b-bf82-5e24-8bdd-21e4d87f86f1",
+              "sourceStep": "/api/3/workflow_steps/d6b0d959-3464-5376-b5a1-6eb11df79a03",
               "label": "Timestamp column exists",
               "isExecuted": false,
               "group": null,
-              "uuid": "910137c3-dbe9-5adb-a5ed-d0900c158672"
+              "uuid": "ae9f0ef6-d5af-511a-a0cd-1b8747940207"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Column Present -> Mark Missing Column",
-              "targetStep": "/api/3/workflow_steps/2f1acaba-94de-575d-a11f-c60133a769e2",
-              "sourceStep": "/api/3/workflow_steps/dfa19cb2-dc95-54fe-b66c-eaf63886b3be",
+              "targetStep": "/api/3/workflow_steps/f11e930d-8f76-5109-a7d2-0310868af886",
+              "sourceStep": "/api/3/workflow_steps/d6b0d959-3464-5376-b5a1-6eb11df79a03",
               "label": "Else",
               "isExecuted": false,
               "group": null,
-              "uuid": "05f6f35c-f45d-5b52-bb74-b0d1078e42b2"
+              "uuid": "e4137720-06cb-5fc1-9680-aa1a3ea91601"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Mark Ok -> End Health Check",
-              "targetStep": "/api/3/workflow_steps/d714095a-466b-5311-9c2b-de777666b891",
-              "sourceStep": "/api/3/workflow_steps/061b2287-cd82-5fd3-9048-e37cc263fc9f",
+              "targetStep": "/api/3/workflow_steps/7197acbe-b486-50dd-aa05-80feeb38f387",
+              "sourceStep": "/api/3/workflow_steps/d8fe6a6b-bf82-5e24-8bdd-21e4d87f86f1",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "d40d790e-a0fd-5098-bcff-244d479f6d82"
+              "uuid": "ec31d0c4-9663-549f-bf3d-4ddeb2b6ebc0"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Mark Table Missing -> End Health Check",
-              "targetStep": "/api/3/workflow_steps/d714095a-466b-5311-9c2b-de777666b891",
-              "sourceStep": "/api/3/workflow_steps/615be259-13b8-5775-9b64-1cfa17dce8f5",
+              "targetStep": "/api/3/workflow_steps/7197acbe-b486-50dd-aa05-80feeb38f387",
+              "sourceStep": "/api/3/workflow_steps/4730697b-d30c-5acc-bcb0-78187ec1e94c",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "853e4635-9065-50f6-87a5-bcaf25bf113c"
+              "uuid": "8e01dd5f-e872-5327-9c14-d3e5e7625c42"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Mark Missing Column -> End Health Check",
-              "targetStep": "/api/3/workflow_steps/d714095a-466b-5311-9c2b-de777666b891",
-              "sourceStep": "/api/3/workflow_steps/2f1acaba-94de-575d-a11f-c60133a769e2",
+              "targetStep": "/api/3/workflow_steps/7197acbe-b486-50dd-aa05-80feeb38f387",
+              "sourceStep": "/api/3/workflow_steps/f11e930d-8f76-5109-a7d2-0310868af886",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "55e8de13-a2d9-591d-a434-458e171581d6"
+              "uuid": "1e2135c3-e3ab-5f59-83b6-d9164186c0c2"
             }
           ],
           "groups": [],
           "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
           "playbookOrigin": null,
           "isEditable": true,
-          "uuid": "56057ff8-07b0-5c58-ac5a-e2988d051a13",
+          "uuid": "ac7d1295-f0f2-5276-834d-1515886ec92d",
           "owners": [],
           "isPrivate": false
         },
@@ -433,10 +439,10 @@
             "database"
           ],
           "synchronous": false,
-          "lastModifyDate": 1795963436,
-          "collection": "/api/3/workflow_collections/fe81f2ce-0084-59c4-bf6a-c19cb69606a4",
+          "lastModifyDate": 1796687181,
+          "collection": "/api/3/workflow_collections/72465477-ba4c-5ed7-b227-4020f6f4c9dd",
           "versions": [],
-          "triggerStep": "/api/3/workflow_steps/9b1f1ca1-b88c-582f-9f48-39b2ed16c52f",
+          "triggerStep": "/api/3/workflow_steps/61e9fd7d-1061-55d7-aa2f-6dbcd16ad6f0",
           "steps": [
             {
               "@type": "WorkflowStep",
@@ -447,12 +453,16 @@
                   {
                     "name": "query",
                     "type": "string",
-                    "label": "KQL Query"
+                    "label": "KQL Query",
+                    "formType": "text",
+                    "dataType": "text"
                   },
                   {
                     "name": "database",
                     "type": "string",
-                    "label": "Database"
+                    "label": "Database",
+                    "formType": "text",
+                    "dataType": "text"
                   }
                 ],
                 "title": "Run ADX Query Triage",
@@ -493,7 +503,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/f414d039-bb0d-4e59-9c39-a8f1e880b18a",
               "group": null,
-              "uuid": "9b1f1ca1-b88c-582f-9f48-39b2ed16c52f"
+              "uuid": "61e9fd7d-1061-55d7-aa2f-6dbcd16ad6f0"
             },
             {
               "@type": "WorkflowStep",
@@ -508,7 +518,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
               "group": null,
-              "uuid": "87126d5b-ce61-5804-a7e1-c2051a49999e"
+              "uuid": "7d59b536-85c3-57ba-860c-58af83dfa9ed"
             },
             {
               "@type": "WorkflowStep",
@@ -517,13 +527,13 @@
               "arguments": {
                 "connector": "microsoft-adx-v2",
                 "operation": "execute_query",
-                "config": "afb7faa1-442e-4406-8c29-13a612ac1143",
+                "config": "",
                 "params": {
                   "query": "{{ vars.query }}",
                   "database": "{{ vars.database }}"
                 },
                 "mock_result": "{\n  \"data\": {\n    \"tables\": [\n      {\n        \"name\": \"PrimaryResult\",\n        \"index\": 0,\n        \"columns\": [\n          \"One\"\n        ],\n        \"column_types\": [\n          \"int\"\n        ],\n        \"rows\": [\n          [\n            1\n          ]\n        ],\n        \"records\": [\n          {\n            \"One\": 1\n          }\n        ]\n      }\n    ],\n    \"primary\": {\n      \"name\": \"PrimaryResult\",\n      \"index\": 0,\n      \"columns\": [\n        \"One\"\n      ],\n      \"column_types\": [\n        \"int\"\n      ],\n      \"rows\": [\n        [\n          1\n        ]\n      ],\n      \"records\": [\n        {\n          \"One\": 1\n        }\n      ]\n    },\n    \"row_count\": 1,\n    \"status\": {},\n    \"csl\": \"print One=1\",\n    \"database\": \"SampleDB\"\n  },\n  \"status\": \"success\",\n  \"message\": \"\",\n  \"operation\": \"execute_query\"\n}",
-                "version": "3.1.3",
+                "version": "3.1.5",
                 "name": "Microsoft Azure Data Explorer v2",
                 "operationTitle": "Execute KQL Query",
                 "step_variables": [],
@@ -534,7 +544,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
               "group": null,
-              "uuid": "e9ef87ee-ec64-5474-b26a-9b452aa4c04e"
+              "uuid": "324c8929-d277-5f52-8694-38bec32f9f1b"
             },
             {
               "@type": "WorkflowStep",
@@ -545,13 +555,13 @@
                   {
                     "option": "Query returned rows",
                     "condition": "{{ vars.steps.Run_Query.data.row_count | default(0) > 0 }}",
-                    "step_iri": "/api/3/workflow_steps/008d6814-c6bb-52c3-9faf-4accc88e8a5c",
+                    "step_iri": "/api/3/workflow_steps/6ac899e1-519b-51e6-9fd3-bc7765acd148",
                     "step_name": "Mark Hits"
                   },
                   {
                     "option": "Else",
                     "default": true,
-                    "step_iri": "/api/3/workflow_steps/72c0dc47-1500-5ff0-b3f6-b1c6e4ab427e",
+                    "step_iri": "/api/3/workflow_steps/673e3bef-dc23-5fd0-ad3c-4b50b08a728e",
                     "step_name": "Mark No Hits"
                   }
                 ]
@@ -561,7 +571,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
               "group": null,
-              "uuid": "602a34d0-bfaa-5440-bbaa-e0fe368ee6a2"
+              "uuid": "71eb7848-6614-58fa-863b-44e67e0da471"
             },
             {
               "@type": "WorkflowStep",
@@ -577,7 +587,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
               "group": null,
-              "uuid": "008d6814-c6bb-52c3-9faf-4accc88e8a5c"
+              "uuid": "6ac899e1-519b-51e6-9fd3-bc7765acd148"
             },
             {
               "@type": "WorkflowStep",
@@ -593,7 +603,7 @@
               "left": "540",
               "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
               "group": null,
-              "uuid": "72c0dc47-1500-5ff0-b3f6-b1c6e4ab427e"
+              "uuid": "673e3bef-dc23-5fd0-ad3c-4b50b08a728e"
             },
             {
               "@type": "WorkflowStep",
@@ -604,7 +614,7 @@
                 "operation": "no_op",
                 "config": "",
                 "params": {},
-                "version": "3.7.3",
+                "version": "3.7.2",
                 "name": "Utilities",
                 "operationTitle": "Utils: No Operation",
                 "step_variables": [],
@@ -615,86 +625,1026 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
               "group": null,
-              "uuid": "621a0808-bb60-58c0-a38b-790ed0ea9df2"
+              "uuid": "754020a8-4da3-5b18-8426-34961cd9c3e3"
             }
           ],
           "routes": [
             {
               "@type": "WorkflowRoute",
               "name": "Start -> Resolve Inputs",
-              "targetStep": "/api/3/workflow_steps/87126d5b-ce61-5804-a7e1-c2051a49999e",
-              "sourceStep": "/api/3/workflow_steps/9b1f1ca1-b88c-582f-9f48-39b2ed16c52f",
+              "targetStep": "/api/3/workflow_steps/7d59b536-85c3-57ba-860c-58af83dfa9ed",
+              "sourceStep": "/api/3/workflow_steps/61e9fd7d-1061-55d7-aa2f-6dbcd16ad6f0",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "8bd63700-6d78-589a-9c38-f5c9f037d16c"
+              "uuid": "9d8220b1-0114-5ae4-a139-966802c9674f"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Resolve Inputs -> Run Query",
-              "targetStep": "/api/3/workflow_steps/e9ef87ee-ec64-5474-b26a-9b452aa4c04e",
-              "sourceStep": "/api/3/workflow_steps/87126d5b-ce61-5804-a7e1-c2051a49999e",
+              "targetStep": "/api/3/workflow_steps/324c8929-d277-5f52-8694-38bec32f9f1b",
+              "sourceStep": "/api/3/workflow_steps/7d59b536-85c3-57ba-860c-58af83dfa9ed",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "19780ea3-6a9f-520e-8e8a-27ee63202a16"
+              "uuid": "566a5583-24fe-58fe-ad73-df9b65d7a774"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Run Query -> Has Rows",
-              "targetStep": "/api/3/workflow_steps/602a34d0-bfaa-5440-bbaa-e0fe368ee6a2",
-              "sourceStep": "/api/3/workflow_steps/e9ef87ee-ec64-5474-b26a-9b452aa4c04e",
+              "targetStep": "/api/3/workflow_steps/71eb7848-6614-58fa-863b-44e67e0da471",
+              "sourceStep": "/api/3/workflow_steps/324c8929-d277-5f52-8694-38bec32f9f1b",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "c8d7e932-6bbf-598a-aa10-9cbe41add7e1"
+              "uuid": "7039c0dd-38f9-53ec-ae5a-a7ca6b1498d5"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Has Rows -> Mark Hits",
-              "targetStep": "/api/3/workflow_steps/008d6814-c6bb-52c3-9faf-4accc88e8a5c",
-              "sourceStep": "/api/3/workflow_steps/602a34d0-bfaa-5440-bbaa-e0fe368ee6a2",
+              "targetStep": "/api/3/workflow_steps/6ac899e1-519b-51e6-9fd3-bc7765acd148",
+              "sourceStep": "/api/3/workflow_steps/71eb7848-6614-58fa-863b-44e67e0da471",
               "label": "Query returned rows",
               "isExecuted": false,
               "group": null,
-              "uuid": "9a09be5c-7846-57e8-ad1b-227d880afad9"
+              "uuid": "4332459b-4497-5064-9764-0cf9311caae4"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Has Rows -> Mark No Hits",
-              "targetStep": "/api/3/workflow_steps/72c0dc47-1500-5ff0-b3f6-b1c6e4ab427e",
-              "sourceStep": "/api/3/workflow_steps/602a34d0-bfaa-5440-bbaa-e0fe368ee6a2",
+              "targetStep": "/api/3/workflow_steps/673e3bef-dc23-5fd0-ad3c-4b50b08a728e",
+              "sourceStep": "/api/3/workflow_steps/71eb7848-6614-58fa-863b-44e67e0da471",
               "label": "Else",
               "isExecuted": false,
               "group": null,
-              "uuid": "a8445cc9-4215-5029-95c3-3cd3bfbace68"
+              "uuid": "9914938f-eb20-5db3-abd0-09d2f975b27a"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Mark Hits -> End Triage",
-              "targetStep": "/api/3/workflow_steps/621a0808-bb60-58c0-a38b-790ed0ea9df2",
-              "sourceStep": "/api/3/workflow_steps/008d6814-c6bb-52c3-9faf-4accc88e8a5c",
+              "targetStep": "/api/3/workflow_steps/754020a8-4da3-5b18-8426-34961cd9c3e3",
+              "sourceStep": "/api/3/workflow_steps/6ac899e1-519b-51e6-9fd3-bc7765acd148",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "9785b71b-7a1b-5892-af8a-1b39bf94fbb1"
+              "uuid": "43fcb935-de90-5cd3-b8ca-9feeabaf34ea"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Mark No Hits -> End Triage",
-              "targetStep": "/api/3/workflow_steps/621a0808-bb60-58c0-a38b-790ed0ea9df2",
-              "sourceStep": "/api/3/workflow_steps/72c0dc47-1500-5ff0-b3f6-b1c6e4ab427e",
+              "targetStep": "/api/3/workflow_steps/754020a8-4da3-5b18-8426-34961cd9c3e3",
+              "sourceStep": "/api/3/workflow_steps/673e3bef-dc23-5fd0-ad3c-4b50b08a728e",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "1754018d-7e47-5ca6-ad87-f680417754b8"
+              "uuid": "ec35a65d-b540-57d1-a977-f8cdcc3c8293"
             }
           ],
           "groups": [],
           "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
           "playbookOrigin": null,
           "isEditable": true,
-          "uuid": "3976192f-c5f7-5284-b37f-49e4ea791a55",
+          "uuid": "1a688e14-55c8-5ea1-a38e-f9bf4ec1f1dd",
+          "owners": [],
+          "isPrivate": false
+        },
+        {
+          "@type": "Workflow",
+          "name": "Microsoft Azure Data Explorer v2: Health Check",
+          "aliasName": null,
+          "tag": "",
+          "recordTags": [],
+          "description": "Runs the Health Check operation of the Microsoft Azure Data Explorer v2 connector and returns a readable summary. Inputs: none. Blank optional inputs are sent as empty values, so fill in only what the operation needs.",
+          "isActive": true,
+          "debug": false,
+          "singleRecordExecution": false,
+          "remoteExecutableFlag": 0,
+          "parameters": [],
+          "synchronous": false,
+          "lastModifyDate": 1796687181,
+          "collection": "/api/3/workflow_collections/72465477-ba4c-5ed7-b227-4020f6f4c9dd",
+          "versions": [],
+          "triggerStep": "/api/3/workflow_steps/3a0d3ddd-a3b6-5510-8dde-70905bd66958",
+          "steps": [
+            {
+              "@type": "WorkflowStep",
+              "name": "Start",
+              "description": null,
+              "arguments": {
+                "title": "Microsoft Azure Data Explorer v2: Health Check",
+                "resources": [
+                  "incidents"
+                ],
+                "route": "889c5599-a0bb-5c60-b161-e31e69eb764d",
+                "inputVariables": [],
+                "step_variables": {
+                  "input": {
+                    "params": [],
+                    "records": "{{vars.input.records}}"
+                  }
+                },
+                "triggerOnSource": true,
+                "triggerOnReplicate": false,
+                "noRecordExecution": true,
+                "singleRecordExecution": false,
+                "__triggerLimit": true,
+                "executeButtonText": "Execute",
+                "showToasterMessage": {
+                  "visible": false,
+                  "messageVisible": true
+                },
+                "displayConditions": {
+                  "incidents": {
+                    "sort": [],
+                    "limit": 30,
+                    "logic": "AND",
+                    "filters": []
+                  }
+                }
+              },
+              "status": null,
+              "top": "120",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/f414d039-bb0d-4e59-9c39-a8f1e880b18a",
+              "group": null,
+              "uuid": "3a0d3ddd-a3b6-5510-8dde-70905bd66958"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Run Operation",
+              "description": null,
+              "arguments": {
+                "connector": "microsoft-adx-v2",
+                "operation": "health_check",
+                "version": "3.1.5",
+                "name": "Microsoft Azure Data Explorer v2",
+                "operationTitle": "Health Check",
+                "step_variables": [],
+                "pickFromTenant": false,
+                "config": ""
+              },
+              "status": null,
+              "top": "250",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "fdb14106-bc3e-593e-b385-b6b20f07a4f9"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Summarise",
+              "description": null,
+              "arguments": {
+                "summary": "Health Check result: {{ (vars.steps.Run_Operation.data or vars.steps.Run_Operation) | tojson | truncate(600) }}"
+              },
+              "status": null,
+              "top": "380",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "8109c5ee-d357-5cae-8321-2819ed75c006"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "End",
+              "description": null,
+              "arguments": {
+                "connector": "cyops_utilities",
+                "operation": "no_op",
+                "config": "",
+                "params": {},
+                "version": "3.7.2",
+                "name": "Utilities",
+                "operationTitle": "Utils: No Operation",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "510",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "fc6eb672-680a-5eee-bb70-c60e9d614a39"
+            }
+          ],
+          "routes": [
+            {
+              "@type": "WorkflowRoute",
+              "name": "Start -> Run Operation",
+              "targetStep": "/api/3/workflow_steps/fdb14106-bc3e-593e-b385-b6b20f07a4f9",
+              "sourceStep": "/api/3/workflow_steps/3a0d3ddd-a3b6-5510-8dde-70905bd66958",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "97b05385-5cb9-5b4f-8499-af7090bb4210"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Run Operation -> Summarise",
+              "targetStep": "/api/3/workflow_steps/8109c5ee-d357-5cae-8321-2819ed75c006",
+              "sourceStep": "/api/3/workflow_steps/fdb14106-bc3e-593e-b385-b6b20f07a4f9",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "f513ed5a-8717-5f2c-9002-b0201eec7bb1"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Summarise -> End",
+              "targetStep": "/api/3/workflow_steps/fc6eb672-680a-5eee-bb70-c60e9d614a39",
+              "sourceStep": "/api/3/workflow_steps/8109c5ee-d357-5cae-8321-2819ed75c006",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "d980eb89-7d3c-5b1f-b62a-087e0a931999"
+            }
+          ],
+          "groups": [],
+          "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
+          "playbookOrigin": null,
+          "isEditable": true,
+          "uuid": "a848bd51-709b-5d29-a322-628a03db2204",
+          "owners": [],
+          "isPrivate": false
+        },
+        {
+          "@type": "Workflow",
+          "name": "Microsoft Azure Data Explorer v2: Execute Management Command",
+          "aliasName": null,
+          "tag": "",
+          "recordTags": [],
+          "description": "Runs the Execute Management Command operation of the Microsoft Azure Data Explorer v2 connector and returns a readable summary. Inputs: command, database, request_properties. Blank optional inputs are sent as empty values, so fill in only what the operation needs.",
+          "isActive": true,
+          "debug": false,
+          "singleRecordExecution": false,
+          "remoteExecutableFlag": 0,
+          "parameters": [
+            "command",
+            "database",
+            "request_properties"
+          ],
+          "synchronous": false,
+          "lastModifyDate": 1796687181,
+          "collection": "/api/3/workflow_collections/72465477-ba4c-5ed7-b227-4020f6f4c9dd",
+          "versions": [],
+          "triggerStep": "/api/3/workflow_steps/76641582-ab77-572c-a54b-1bee42745589",
+          "steps": [
+            {
+              "@type": "WorkflowStep",
+              "name": "Start",
+              "description": null,
+              "arguments": {
+                "inputVariables": [
+                  {
+                    "name": "command",
+                    "type": "string",
+                    "label": "Command",
+                    "formType": "text",
+                    "dataType": "text"
+                  },
+                  {
+                    "name": "database",
+                    "type": "string",
+                    "label": "Database",
+                    "formType": "text",
+                    "dataType": "text"
+                  },
+                  {
+                    "name": "request_properties",
+                    "type": "string",
+                    "label": "Request Properties (JSON)",
+                    "formType": "text",
+                    "dataType": "text"
+                  }
+                ],
+                "title": "Microsoft Azure Data Explorer v2: Execute Management Command",
+                "resources": [
+                  "incidents"
+                ],
+                "route": "c7bbae4b-dca6-5f09-b0f1-1599149acbcd",
+                "step_variables": {
+                  "input": {
+                    "params": {
+                      "command": "{{vars.request.data[\"command\"]}}",
+                      "database": "{{vars.request.data[\"database\"]}}",
+                      "request_properties": "{{vars.request.data[\"request_properties\"]}}"
+                    },
+                    "records": "{{vars.input.records}}"
+                  }
+                },
+                "triggerOnSource": true,
+                "triggerOnReplicate": false,
+                "noRecordExecution": true,
+                "singleRecordExecution": false,
+                "__triggerLimit": true,
+                "executeButtonText": "Execute",
+                "showToasterMessage": {
+                  "visible": false,
+                  "messageVisible": true
+                },
+                "displayConditions": {
+                  "incidents": {
+                    "sort": [],
+                    "limit": 30,
+                    "logic": "AND",
+                    "filters": []
+                  }
+                }
+              },
+              "status": null,
+              "top": "120",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/f414d039-bb0d-4e59-9c39-a8f1e880b18a",
+              "group": null,
+              "uuid": "76641582-ab77-572c-a54b-1bee42745589"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Run Operation",
+              "description": null,
+              "arguments": {
+                "connector": "microsoft-adx-v2",
+                "operation": "execute_management_command",
+                "params": {
+                  "command": "{{ vars.input.params.command }}",
+                  "database": "{{ vars.input.params.database }}",
+                  "request_properties": "{{ vars.input.params.request_properties }}"
+                },
+                "version": "3.1.5",
+                "name": "Microsoft Azure Data Explorer v2",
+                "operationTitle": "Execute Management Command",
+                "step_variables": [],
+                "pickFromTenant": false,
+                "config": ""
+              },
+              "status": null,
+              "top": "250",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "b93755fc-7e68-5372-ba69-1aad9b64b979"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Summarise",
+              "description": null,
+              "arguments": {
+                "summary": "Execute Management Command result: {{ (vars.steps.Run_Operation.data or vars.steps.Run_Operation) | tojson | truncate(600) }}"
+              },
+              "status": null,
+              "top": "380",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "61fa1d46-9bf7-5b32-9923-933a9980d5e1"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "End",
+              "description": null,
+              "arguments": {
+                "connector": "cyops_utilities",
+                "operation": "no_op",
+                "config": "",
+                "params": {},
+                "version": "3.7.2",
+                "name": "Utilities",
+                "operationTitle": "Utils: No Operation",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "510",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "be5d330b-73ca-5818-b712-8afe5bd4932d"
+            }
+          ],
+          "routes": [
+            {
+              "@type": "WorkflowRoute",
+              "name": "Start -> Run Operation",
+              "targetStep": "/api/3/workflow_steps/b93755fc-7e68-5372-ba69-1aad9b64b979",
+              "sourceStep": "/api/3/workflow_steps/76641582-ab77-572c-a54b-1bee42745589",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "029039c2-a9c2-5645-8607-bd0bdbb6867e"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Run Operation -> Summarise",
+              "targetStep": "/api/3/workflow_steps/61fa1d46-9bf7-5b32-9923-933a9980d5e1",
+              "sourceStep": "/api/3/workflow_steps/b93755fc-7e68-5372-ba69-1aad9b64b979",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "37696435-fd31-5af1-990c-138dee578895"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Summarise -> End",
+              "targetStep": "/api/3/workflow_steps/be5d330b-73ca-5818-b712-8afe5bd4932d",
+              "sourceStep": "/api/3/workflow_steps/61fa1d46-9bf7-5b32-9923-933a9980d5e1",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "67ef5a88-dfef-5a90-bc4d-1dec19a0ed5e"
+            }
+          ],
+          "groups": [],
+          "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
+          "playbookOrigin": null,
+          "isEditable": true,
+          "uuid": "17b22588-c9f9-58c3-af5d-e57fb772a6c8",
+          "owners": [],
+          "isPrivate": false
+        },
+        {
+          "@type": "Workflow",
+          "name": "Microsoft Azure Data Explorer v2: Ingest Inline Data",
+          "aliasName": null,
+          "tag": "",
+          "recordTags": [],
+          "description": "Runs the Ingest Inline Data operation of the Microsoft Azure Data Explorer v2 connector and returns a readable summary. Inputs: database, table, data, data_format, mapping_name. Blank optional inputs are sent as empty values, so fill in only what the operation needs.",
+          "isActive": true,
+          "debug": false,
+          "singleRecordExecution": false,
+          "remoteExecutableFlag": 0,
+          "parameters": [
+            "database",
+            "table",
+            "data",
+            "data_format",
+            "mapping_name"
+          ],
+          "synchronous": false,
+          "lastModifyDate": 1796687181,
+          "collection": "/api/3/workflow_collections/72465477-ba4c-5ed7-b227-4020f6f4c9dd",
+          "versions": [],
+          "triggerStep": "/api/3/workflow_steps/d482cf9c-6c58-5ff5-95b1-81c876a6c6b4",
+          "steps": [
+            {
+              "@type": "WorkflowStep",
+              "name": "Start",
+              "description": null,
+              "arguments": {
+                "inputVariables": [
+                  {
+                    "name": "database",
+                    "type": "string",
+                    "label": "Database",
+                    "formType": "text",
+                    "dataType": "text"
+                  },
+                  {
+                    "name": "table",
+                    "type": "string",
+                    "label": "Table",
+                    "formType": "text",
+                    "dataType": "text"
+                  },
+                  {
+                    "name": "data",
+                    "type": "string",
+                    "label": "Data",
+                    "formType": "text",
+                    "dataType": "text"
+                  },
+                  {
+                    "name": "data_format",
+                    "type": "string",
+                    "label": "Data Format",
+                    "formType": "text",
+                    "dataType": "text"
+                  },
+                  {
+                    "name": "mapping_name",
+                    "type": "string",
+                    "label": "Mapping Name",
+                    "formType": "text",
+                    "dataType": "text"
+                  }
+                ],
+                "title": "Microsoft Azure Data Explorer v2: Ingest Inline Data",
+                "resources": [
+                  "incidents"
+                ],
+                "route": "cd5a7f9d-c567-554e-9a36-ad8f9113313b",
+                "step_variables": {
+                  "input": {
+                    "params": {
+                      "database": "{{vars.request.data[\"database\"]}}",
+                      "table": "{{vars.request.data[\"table\"]}}",
+                      "data": "{{vars.request.data[\"data\"]}}",
+                      "data_format": "{{vars.request.data[\"data_format\"]}}",
+                      "mapping_name": "{{vars.request.data[\"mapping_name\"]}}"
+                    },
+                    "records": "{{vars.input.records}}"
+                  }
+                },
+                "triggerOnSource": true,
+                "triggerOnReplicate": false,
+                "noRecordExecution": true,
+                "singleRecordExecution": false,
+                "__triggerLimit": true,
+                "executeButtonText": "Execute",
+                "showToasterMessage": {
+                  "visible": false,
+                  "messageVisible": true
+                },
+                "displayConditions": {
+                  "incidents": {
+                    "sort": [],
+                    "limit": 30,
+                    "logic": "AND",
+                    "filters": []
+                  }
+                }
+              },
+              "status": null,
+              "top": "120",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/f414d039-bb0d-4e59-9c39-a8f1e880b18a",
+              "group": null,
+              "uuid": "d482cf9c-6c58-5ff5-95b1-81c876a6c6b4"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Run Operation",
+              "description": null,
+              "arguments": {
+                "connector": "microsoft-adx-v2",
+                "operation": "ingest_inline",
+                "params": {
+                  "database": "{{ vars.input.params.database }}",
+                  "table": "{{ vars.input.params.table }}",
+                  "data": "{{ vars.input.params.data }}",
+                  "data_format": "{{ vars.input.params.data_format }}",
+                  "mapping_name": "{{ vars.input.params.mapping_name }}"
+                },
+                "version": "3.1.5",
+                "name": "Microsoft Azure Data Explorer v2",
+                "operationTitle": "Ingest Inline Data",
+                "step_variables": [],
+                "pickFromTenant": false,
+                "config": ""
+              },
+              "status": null,
+              "top": "250",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "060b66e2-c744-570b-8127-cf2e4f803ec8"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Summarise",
+              "description": null,
+              "arguments": {
+                "summary": "Ingest Inline Data result: {{ (vars.steps.Run_Operation.data or vars.steps.Run_Operation) | tojson | truncate(600) }}"
+              },
+              "status": null,
+              "top": "380",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "df95ef52-2f68-5924-8d50-180649ce5052"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "End",
+              "description": null,
+              "arguments": {
+                "connector": "cyops_utilities",
+                "operation": "no_op",
+                "config": "",
+                "params": {},
+                "version": "3.7.2",
+                "name": "Utilities",
+                "operationTitle": "Utils: No Operation",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "510",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "6f59a42a-ac75-55d3-b478-927d12501766"
+            }
+          ],
+          "routes": [
+            {
+              "@type": "WorkflowRoute",
+              "name": "Start -> Run Operation",
+              "targetStep": "/api/3/workflow_steps/060b66e2-c744-570b-8127-cf2e4f803ec8",
+              "sourceStep": "/api/3/workflow_steps/d482cf9c-6c58-5ff5-95b1-81c876a6c6b4",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "a4fd9a70-5b8b-54e9-ae42-fd931d6af010"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Run Operation -> Summarise",
+              "targetStep": "/api/3/workflow_steps/df95ef52-2f68-5924-8d50-180649ce5052",
+              "sourceStep": "/api/3/workflow_steps/060b66e2-c744-570b-8127-cf2e4f803ec8",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "2266790e-06fb-546f-81ca-7fa07976addb"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Summarise -> End",
+              "targetStep": "/api/3/workflow_steps/6f59a42a-ac75-55d3-b478-927d12501766",
+              "sourceStep": "/api/3/workflow_steps/df95ef52-2f68-5924-8d50-180649ce5052",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "a6e0cda8-077d-5dfc-995a-7a721b95e1e2"
+            }
+          ],
+          "groups": [],
+          "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
+          "playbookOrigin": null,
+          "isEditable": true,
+          "uuid": "d6721430-4586-5d32-afb7-28e818ed167a",
+          "owners": [],
+          "isPrivate": false
+        },
+        {
+          "@type": "Workflow",
+          "name": "Microsoft Azure Data Explorer v2: List Databases",
+          "aliasName": null,
+          "tag": "",
+          "recordTags": [],
+          "description": "Runs the List Databases operation of the Microsoft Azure Data Explorer v2 connector and returns a readable summary. Inputs: none. Blank optional inputs are sent as empty values, so fill in only what the operation needs.",
+          "isActive": true,
+          "debug": false,
+          "singleRecordExecution": false,
+          "remoteExecutableFlag": 0,
+          "parameters": [],
+          "synchronous": false,
+          "lastModifyDate": 1796687181,
+          "collection": "/api/3/workflow_collections/72465477-ba4c-5ed7-b227-4020f6f4c9dd",
+          "versions": [],
+          "triggerStep": "/api/3/workflow_steps/99f86850-8a12-58aa-9fd5-522387658e23",
+          "steps": [
+            {
+              "@type": "WorkflowStep",
+              "name": "Start",
+              "description": null,
+              "arguments": {
+                "title": "Microsoft Azure Data Explorer v2: List Databases",
+                "resources": [
+                  "incidents"
+                ],
+                "route": "60f34747-ca08-559e-87f0-39a9f2e054f3",
+                "inputVariables": [],
+                "step_variables": {
+                  "input": {
+                    "params": [],
+                    "records": "{{vars.input.records}}"
+                  }
+                },
+                "triggerOnSource": true,
+                "triggerOnReplicate": false,
+                "noRecordExecution": true,
+                "singleRecordExecution": false,
+                "__triggerLimit": true,
+                "executeButtonText": "Execute",
+                "showToasterMessage": {
+                  "visible": false,
+                  "messageVisible": true
+                },
+                "displayConditions": {
+                  "incidents": {
+                    "sort": [],
+                    "limit": 30,
+                    "logic": "AND",
+                    "filters": []
+                  }
+                }
+              },
+              "status": null,
+              "top": "120",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/f414d039-bb0d-4e59-9c39-a8f1e880b18a",
+              "group": null,
+              "uuid": "99f86850-8a12-58aa-9fd5-522387658e23"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Run Operation",
+              "description": null,
+              "arguments": {
+                "connector": "microsoft-adx-v2",
+                "operation": "list_databases",
+                "version": "3.1.5",
+                "name": "Microsoft Azure Data Explorer v2",
+                "operationTitle": "List Databases",
+                "step_variables": [],
+                "pickFromTenant": false,
+                "config": ""
+              },
+              "status": null,
+              "top": "250",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "539603af-4801-5dee-b2a5-160f1c984aa0"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Summarise",
+              "description": null,
+              "arguments": {
+                "summary": "List Databases result: {{ (vars.steps.Run_Operation.data or vars.steps.Run_Operation) | tojson | truncate(600) }}"
+              },
+              "status": null,
+              "top": "380",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "17f99020-2bd6-5ba8-9bf7-e89906559c65"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "End",
+              "description": null,
+              "arguments": {
+                "connector": "cyops_utilities",
+                "operation": "no_op",
+                "config": "",
+                "params": {},
+                "version": "3.7.2",
+                "name": "Utilities",
+                "operationTitle": "Utils: No Operation",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "510",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "2e5a1e9b-13da-58c1-9554-946ea53092e1"
+            }
+          ],
+          "routes": [
+            {
+              "@type": "WorkflowRoute",
+              "name": "Start -> Run Operation",
+              "targetStep": "/api/3/workflow_steps/539603af-4801-5dee-b2a5-160f1c984aa0",
+              "sourceStep": "/api/3/workflow_steps/99f86850-8a12-58aa-9fd5-522387658e23",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "2856b73f-e5fa-5814-8084-ff6592e42b00"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Run Operation -> Summarise",
+              "targetStep": "/api/3/workflow_steps/17f99020-2bd6-5ba8-9bf7-e89906559c65",
+              "sourceStep": "/api/3/workflow_steps/539603af-4801-5dee-b2a5-160f1c984aa0",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "8d1c2152-c4dd-5a21-955e-75aa1e26f28b"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Summarise -> End",
+              "targetStep": "/api/3/workflow_steps/2e5a1e9b-13da-58c1-9554-946ea53092e1",
+              "sourceStep": "/api/3/workflow_steps/17f99020-2bd6-5ba8-9bf7-e89906559c65",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "8d351ab2-6cc0-5770-9ef8-73bc568ef71f"
+            }
+          ],
+          "groups": [],
+          "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
+          "playbookOrigin": null,
+          "isEditable": true,
+          "uuid": "87eb91f4-6fbc-5122-9da7-4c47e89edbc1",
+          "owners": [],
+          "isPrivate": false
+        },
+        {
+          "@type": "Workflow",
+          "name": "Microsoft Azure Data Explorer v2: Execute API Request",
+          "aliasName": null,
+          "tag": "",
+          "recordTags": [],
+          "description": "Runs the Execute API Request operation of the Microsoft Azure Data Explorer v2 connector and returns a readable summary. Inputs: endpoint, method, query_params, request_body, extra_headers. Blank optional inputs are sent as empty values, so fill in only what the operation needs.",
+          "isActive": true,
+          "debug": false,
+          "singleRecordExecution": false,
+          "remoteExecutableFlag": 0,
+          "parameters": [
+            "endpoint",
+            "method",
+            "query_params",
+            "request_body",
+            "extra_headers"
+          ],
+          "synchronous": false,
+          "lastModifyDate": 1796687181,
+          "collection": "/api/3/workflow_collections/72465477-ba4c-5ed7-b227-4020f6f4c9dd",
+          "versions": [],
+          "triggerStep": "/api/3/workflow_steps/fd62806c-2f23-5805-a1fd-b2850c767590",
+          "steps": [
+            {
+              "@type": "WorkflowStep",
+              "name": "Start",
+              "description": null,
+              "arguments": {
+                "inputVariables": [
+                  {
+                    "name": "endpoint",
+                    "type": "string",
+                    "label": "Endpoint",
+                    "formType": "text",
+                    "dataType": "text"
+                  },
+                  {
+                    "name": "method",
+                    "type": "string",
+                    "label": "Method",
+                    "formType": "text",
+                    "dataType": "text"
+                  },
+                  {
+                    "name": "query_params",
+                    "type": "string",
+                    "label": "Query Parameters",
+                    "formType": "text",
+                    "dataType": "text"
+                  },
+                  {
+                    "name": "request_body",
+                    "type": "string",
+                    "label": "Request Body",
+                    "formType": "text",
+                    "dataType": "text"
+                  },
+                  {
+                    "name": "extra_headers",
+                    "type": "string",
+                    "label": "Extra Headers",
+                    "formType": "text",
+                    "dataType": "text"
+                  }
+                ],
+                "title": "Microsoft Azure Data Explorer v2: Execute API Request",
+                "resources": [
+                  "incidents"
+                ],
+                "route": "6bafdb3d-770e-5df0-8d9f-77aa078aeb77",
+                "step_variables": {
+                  "input": {
+                    "params": {
+                      "endpoint": "{{vars.request.data[\"endpoint\"]}}",
+                      "method": "{{vars.request.data[\"method\"]}}",
+                      "query_params": "{{vars.request.data[\"query_params\"]}}",
+                      "request_body": "{{vars.request.data[\"request_body\"]}}",
+                      "extra_headers": "{{vars.request.data[\"extra_headers\"]}}"
+                    },
+                    "records": "{{vars.input.records}}"
+                  }
+                },
+                "triggerOnSource": true,
+                "triggerOnReplicate": false,
+                "noRecordExecution": true,
+                "singleRecordExecution": false,
+                "__triggerLimit": true,
+                "executeButtonText": "Execute",
+                "showToasterMessage": {
+                  "visible": false,
+                  "messageVisible": true
+                },
+                "displayConditions": {
+                  "incidents": {
+                    "sort": [],
+                    "limit": 30,
+                    "logic": "AND",
+                    "filters": []
+                  }
+                }
+              },
+              "status": null,
+              "top": "120",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/f414d039-bb0d-4e59-9c39-a8f1e880b18a",
+              "group": null,
+              "uuid": "fd62806c-2f23-5805-a1fd-b2850c767590"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Run Operation",
+              "description": null,
+              "arguments": {
+                "connector": "microsoft-adx-v2",
+                "operation": "execute_api_request",
+                "params": {
+                  "endpoint": "{{ vars.input.params.endpoint }}",
+                  "method": "{{ vars.input.params.method }}",
+                  "query_params": "{{ vars.input.params.query_params }}",
+                  "request_body": "{{ vars.input.params.request_body }}",
+                  "extra_headers": "{{ vars.input.params.extra_headers }}"
+                },
+                "version": "3.1.5",
+                "name": "Microsoft Azure Data Explorer v2",
+                "operationTitle": "Execute API Request",
+                "step_variables": [],
+                "pickFromTenant": false,
+                "config": ""
+              },
+              "status": null,
+              "top": "250",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "c8c60d79-2032-5413-8f8a-1754171c35e7"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Summarise",
+              "description": null,
+              "arguments": {
+                "summary": "Execute API Request result: {{ (vars.steps.Run_Operation.data or vars.steps.Run_Operation) | tojson | truncate(600) }}"
+              },
+              "status": null,
+              "top": "380",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "5843f4d1-bfed-58ef-b3b6-329652ef1cea"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "End",
+              "description": null,
+              "arguments": {
+                "connector": "cyops_utilities",
+                "operation": "no_op",
+                "config": "",
+                "params": {},
+                "version": "3.7.2",
+                "name": "Utilities",
+                "operationTitle": "Utils: No Operation",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "510",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "66a6bf7d-3439-5139-a953-2158c1b4bcba"
+            }
+          ],
+          "routes": [
+            {
+              "@type": "WorkflowRoute",
+              "name": "Start -> Run Operation",
+              "targetStep": "/api/3/workflow_steps/c8c60d79-2032-5413-8f8a-1754171c35e7",
+              "sourceStep": "/api/3/workflow_steps/fd62806c-2f23-5805-a1fd-b2850c767590",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "34887942-f5de-5934-aa7f-a0c45781add8"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Run Operation -> Summarise",
+              "targetStep": "/api/3/workflow_steps/5843f4d1-bfed-58ef-b3b6-329652ef1cea",
+              "sourceStep": "/api/3/workflow_steps/c8c60d79-2032-5413-8f8a-1754171c35e7",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "01a8fb59-455f-5d47-b1ce-47dda486bc02"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Summarise -> End",
+              "targetStep": "/api/3/workflow_steps/66a6bf7d-3439-5139-a953-2158c1b4bcba",
+              "sourceStep": "/api/3/workflow_steps/5843f4d1-bfed-58ef-b3b6-329652ef1cea",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "54a84351-84d0-536f-9cbb-c0500184aef7"
+            }
+          ],
+          "groups": [],
+          "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
+          "playbookOrigin": null,
+          "isEditable": true,
+          "uuid": "b834588b-beaf-5fac-a26b-cf40d2047fd0",
           "owners": [],
           "isPrivate": false
         }

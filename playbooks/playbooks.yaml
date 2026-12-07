@@ -14,7 +14,7 @@
 # Live runs need the connector configured with an Entra ID app registration
 # that holds Database Viewer on the target database (Database Ingestor for ingest steps).
 
-collection: Sample - Microsoft Azure Data Explorer v2 - 3.1.3
+collection: Sample - Microsoft Azure Data Explorer v2 - 3.1.5
 description: >-
   Use-case playbooks for the "Microsoft Azure Data Explorer v2" connector:
   a table health check (existence and schema) and a KQL query triage that
@@ -233,4 +233,191 @@ playbooks:
           records: []
 
       - name: End Triage
+        type: end
+
+  - name: "Microsoft Azure Data Explorer v2: Health Check"
+    description: >-
+      Runs the Health Check operation of the Microsoft Azure Data Explorer v2 connector and returns a readable
+      summary. Inputs: none. Blank optional inputs are sent as empty
+      values, so fill in only what the operation needs.
+    is_active: true
+    parameters: []
+    steps:
+
+      - name: Start
+        type: start
+        module: incidents
+        requires_record: false
+        button_label: "Microsoft Azure Data Explorer v2: Health Check"
+        next: Run Operation
+
+      - name: Run Operation
+        type: connector
+        connector: microsoft-adx-v2
+        operation: health_check
+        next: Summarise
+
+      - name: Summarise
+        type: set_variable
+        vars:
+          summary: "Health Check result: {{ (vars.steps.Run_Operation.data or vars.steps.Run_Operation) | tojson | truncate(600) }}"
+        next: End
+
+      - name: End
+        type: end
+
+  - name: "Microsoft Azure Data Explorer v2: Execute Management Command"
+    description: >-
+      Runs the Execute Management Command operation of the Microsoft Azure Data Explorer v2 connector and returns a readable
+      summary. Inputs: command, database, request_properties. Blank optional inputs are sent as empty
+      values, so fill in only what the operation needs.
+    is_active: true
+    parameters: [command, database, request_properties]
+    steps:
+
+      - name: Start
+        type: start
+        module: incidents
+        requires_record: false
+        button_label: "Microsoft Azure Data Explorer v2: Execute Management Command"
+        inputVariables:
+          - {name: command, type: string, label: "Command"}
+          - {name: database, type: string, label: "Database"}
+          - {name: request_properties, type: string, label: "Request Properties (JSON)"}
+        next: Run Operation
+
+      - name: Run Operation
+        type: connector
+        connector: microsoft-adx-v2
+        operation: execute_management_command
+        params:
+          command: "{{ vars.input.params.command }}"
+          database: "{{ vars.input.params.database }}"
+          request_properties: "{{ vars.input.params.request_properties }}"
+        next: Summarise
+
+      - name: Summarise
+        type: set_variable
+        vars:
+          summary: "Execute Management Command result: {{ (vars.steps.Run_Operation.data or vars.steps.Run_Operation) | tojson | truncate(600) }}"
+        next: End
+
+      - name: End
+        type: end
+
+  - name: "Microsoft Azure Data Explorer v2: Ingest Inline Data"
+    description: >-
+      Runs the Ingest Inline Data operation of the Microsoft Azure Data Explorer v2 connector and returns a readable
+      summary. Inputs: database, table, data, data_format, mapping_name. Blank optional inputs are sent as empty
+      values, so fill in only what the operation needs.
+    is_active: true
+    parameters: [database, table, data, data_format, mapping_name]
+    steps:
+
+      - name: Start
+        type: start
+        module: incidents
+        requires_record: false
+        button_label: "Microsoft Azure Data Explorer v2: Ingest Inline Data"
+        inputVariables:
+          - {name: database, type: string, label: "Database"}
+          - {name: table, type: string, label: "Table"}
+          - {name: data, type: string, label: "Data"}
+          - {name: data_format, type: string, label: "Data Format"}
+          - {name: mapping_name, type: string, label: "Mapping Name"}
+        next: Run Operation
+
+      - name: Run Operation
+        type: connector
+        connector: microsoft-adx-v2
+        operation: ingest_inline
+        params:
+          database: "{{ vars.input.params.database }}"
+          table: "{{ vars.input.params.table }}"
+          data: "{{ vars.input.params.data }}"
+          data_format: "{{ vars.input.params.data_format }}"
+          mapping_name: "{{ vars.input.params.mapping_name }}"
+        next: Summarise
+
+      - name: Summarise
+        type: set_variable
+        vars:
+          summary: "Ingest Inline Data result: {{ (vars.steps.Run_Operation.data or vars.steps.Run_Operation) | tojson | truncate(600) }}"
+        next: End
+
+      - name: End
+        type: end
+
+  - name: "Microsoft Azure Data Explorer v2: List Databases"
+    description: >-
+      Runs the List Databases operation of the Microsoft Azure Data Explorer v2 connector and returns a readable
+      summary. Inputs: none. Blank optional inputs are sent as empty
+      values, so fill in only what the operation needs.
+    is_active: true
+    parameters: []
+    steps:
+
+      - name: Start
+        type: start
+        module: incidents
+        requires_record: false
+        button_label: "Microsoft Azure Data Explorer v2: List Databases"
+        next: Run Operation
+
+      - name: Run Operation
+        type: connector
+        connector: microsoft-adx-v2
+        operation: list_databases
+        next: Summarise
+
+      - name: Summarise
+        type: set_variable
+        vars:
+          summary: "List Databases result: {{ (vars.steps.Run_Operation.data or vars.steps.Run_Operation) | tojson | truncate(600) }}"
+        next: End
+
+      - name: End
+        type: end
+
+  - name: "Microsoft Azure Data Explorer v2: Execute API Request"
+    description: >-
+      Runs the Execute API Request operation of the Microsoft Azure Data Explorer v2 connector and returns a readable
+      summary. Inputs: endpoint, method, query_params, request_body, extra_headers. Blank optional inputs are sent as empty
+      values, so fill in only what the operation needs.
+    is_active: true
+    parameters: [endpoint, method, query_params, request_body, extra_headers]
+    steps:
+
+      - name: Start
+        type: start
+        module: incidents
+        requires_record: false
+        button_label: "Microsoft Azure Data Explorer v2: Execute API Request"
+        inputVariables:
+          - {name: endpoint, type: string, label: "Endpoint"}
+          - {name: method, type: string, label: "Method"}
+          - {name: query_params, type: string, label: "Query Parameters"}
+          - {name: request_body, type: string, label: "Request Body"}
+          - {name: extra_headers, type: string, label: "Extra Headers"}
+        next: Run Operation
+
+      - name: Run Operation
+        type: connector
+        connector: microsoft-adx-v2
+        operation: execute_api_request
+        params:
+          endpoint: "{{ vars.input.params.endpoint }}"
+          method: "{{ vars.input.params.method }}"
+          query_params: "{{ vars.input.params.query_params }}"
+          request_body: "{{ vars.input.params.request_body }}"
+          extra_headers: "{{ vars.input.params.extra_headers }}"
+        next: Summarise
+
+      - name: Summarise
+        type: set_variable
+        vars:
+          summary: "Execute API Request result: {{ (vars.steps.Run_Operation.data or vars.steps.Run_Operation) | tojson | truncate(600) }}"
+        next: End
+
+      - name: End
         type: end
