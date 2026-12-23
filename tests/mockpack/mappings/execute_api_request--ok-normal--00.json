@@ -1,0 +1,50 @@
+{
+  "name": "execute_api_request ok-normal step 0",
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/v1/rest/query",
+    "bodyPatterns": [
+      {
+        "contains": "count"
+      }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "jsonBody": {
+      "Tables": [
+        {
+          "TableName": "Table_0",
+          "Columns": [
+            {
+              "ColumnName": "Count",
+              "DataType": "Int64",
+              "ColumnType": "long"
+            }
+          ],
+          "Rows": [
+            [
+              0
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "execute_api_request",
+      "case": "ok-normal",
+      "step": 0,
+      "kind": "success",
+      "provenance": "derived",
+      "auth": true,
+      "host": "cluster",
+      "note": "Derived from the Kusto REST API v1 reference and the connector parser; the test ADX cluster was stopped and starting it was not permitted in this run."
+    }
+  }
+}

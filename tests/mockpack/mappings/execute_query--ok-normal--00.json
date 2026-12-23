@@ -1,0 +1,60 @@
+{
+  "name": "execute_query ok-normal step 0",
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/v1/rest/query",
+    "bodyPatterns": [
+      {
+        "contains": "SigninLogs"
+      }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "jsonBody": {
+      "Tables": [
+        {
+          "TableName": "Table_0",
+          "Columns": [
+            {
+              "ColumnName": "ResultType",
+              "DataType": "String",
+              "ColumnType": "string"
+            },
+            {
+              "ColumnName": "Logins",
+              "DataType": "Int64",
+              "ColumnType": "long"
+            }
+          ],
+          "Rows": [
+            [
+              "0",
+              120
+            ],
+            [
+              "50126",
+              7
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "execute_query",
+      "case": "ok-normal",
+      "step": 0,
+      "kind": "success",
+      "provenance": "derived",
+      "auth": true,
+      "host": "cluster",
+      "note": "Derived from the Kusto REST API v1 reference and the connector parser; the test ADX cluster was stopped and starting it was not permitted in this run."
+    }
+  }
+}

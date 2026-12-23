@@ -1,0 +1,38 @@
+{
+  "name": "execute_management_command err-403 step 0",
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/v1/rest/mgmt",
+    "bodyPatterns": [
+      {
+        "contains": ".alter"
+      }
+    ]
+  },
+  "response": {
+    "status": 403,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "jsonBody": {
+      "error": {
+        "code": "Forbidden",
+        "message": "Principal is not authorized to perform this control command. Database Admin rights are required.",
+        "@permanent": true
+      }
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "execute_management_command",
+      "case": "err-403",
+      "step": 0,
+      "kind": "error",
+      "provenance": "derived",
+      "auth": true,
+      "host": "cluster",
+      "note": "Derived from the Kusto REST API v1 reference and the connector parser; the test ADX cluster was stopped and starting it was not permitted in this run."
+    }
+  }
+}

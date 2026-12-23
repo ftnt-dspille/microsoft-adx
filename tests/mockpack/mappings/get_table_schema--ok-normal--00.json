@@ -1,0 +1,72 @@
+{
+  "name": "get_table_schema ok-normal step 0",
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/v1/rest/query",
+    "bodyPatterns": [
+      {
+        "contains": "getschema"
+      }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "jsonBody": {
+      "Tables": [
+        {
+          "TableName": "Table_0",
+          "Columns": [
+            {
+              "ColumnName": "ColumnName",
+              "DataType": "String",
+              "ColumnType": "string"
+            },
+            {
+              "ColumnName": "ColumnOrdinal",
+              "DataType": "Int32",
+              "ColumnType": "int"
+            },
+            {
+              "ColumnName": "ColumnType",
+              "DataType": "String",
+              "ColumnType": "string"
+            }
+          ],
+          "Rows": [
+            [
+              "TimeGenerated",
+              0,
+              "datetime"
+            ],
+            [
+              "UserPrincipalName",
+              1,
+              "string"
+            ],
+            [
+              "ResultType",
+              2,
+              "string"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "get_table_schema",
+      "case": "ok-normal",
+      "step": 0,
+      "kind": "success",
+      "provenance": "derived",
+      "auth": true,
+      "host": "cluster",
+      "note": "Derived from the Kusto REST API v1 reference and the connector parser; the test ADX cluster was stopped and starting it was not permitted in this run."
+    }
+  }
+}

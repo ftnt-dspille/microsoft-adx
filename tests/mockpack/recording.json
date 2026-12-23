@@ -1,0 +1,19 @@
+{
+  "_about": "Derived pack: the test cluster was stopped and could not be started in this run, so no ADX exchange was recorded. Stubs follow the Kusto REST API v1 reference and the connector parser; recording plan below is for a later live run.",
+  "data_class": "tenant",
+  "connector_config": {
+    "cluster_url": "https://adx-example.eastus.kusto.windows.net",
+    "tenant_id": "$env:M365_TENANT_ID",
+    "client_id": "$env:M365_CLIENT_ID",
+    "client_secret": "$env:M365_CLIENT_SECRET",
+    "default_database": "soc",
+    "verify_ssl": true,
+    "timeout": "60"
+  },
+  "source": {
+    "vendor": "Azure Data Explorer (Kusto)",
+    "api_version": "v1",
+    "docs": "https://learn.microsoft.com/azure/data-explorer/kusto/api/rest/request"
+  },
+  "cases": []
+}

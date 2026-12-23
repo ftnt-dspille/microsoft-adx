@@ -19,6 +19,8 @@ def _client(config):
         verify_ssl=_bool_param(config.get('verify_ssl')),
         timeout=config.get('timeout') or 30,
         authority_host=config.get('authority_host'),
+        auth_base_url=config.get('auth_base_url'),
+        api_base_url=config.get('api_base_url'),
     )
 
 

@@ -102,6 +102,7 @@ python tools/seed_adx.py https://<cluster-name>.eastus.kusto.windows.net socdb
 | Field | Value |
 |---|---|
 | Cluster URL | `https://<cluster-name>.eastus.kusto.windows.net` |
+| API Base URL (override), Authority Base URL (override) | empty; leave empty for the real service, set to a mock server for demos and tests |
 | Tenant ID | `<tenant-id>` |
 | Client ID | `<client-id>` |
 | Client Secret | the app's secret value |

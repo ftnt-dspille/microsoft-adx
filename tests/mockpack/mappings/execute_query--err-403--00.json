@@ -1,0 +1,40 @@
+{
+  "name": "execute_query err-403 step 0",
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/v1/rest/query",
+    "bodyPatterns": [
+      {
+        "contains": "denied"
+      }
+    ]
+  },
+  "response": {
+    "status": 403,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "jsonBody": {
+      "error": {
+        "code": "Forbidden",
+        "message": "Principal 'aadapp=00000000-0000-0000-0000-000000000000' is not authorized to access database 'soc'.",
+        "@type": "Kusto.Data.Exceptions.KustoRequestDeniedException",
+        "@message": "Principal is not authorized to access database.",
+        "@permanent": true
+      }
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "execute_query",
+      "case": "err-403",
+      "step": 0,
+      "kind": "error",
+      "provenance": "derived",
+      "auth": true,
+      "host": "cluster",
+      "note": "Derived from the Kusto REST API v1 reference and the connector parser; the test ADX cluster was stopped and starting it was not permitted in this run."
+    }
+  }
+}

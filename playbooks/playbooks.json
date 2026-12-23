@@ -9,7 +9,7 @@
   "data": [
     {
       "@type": "WorkflowCollection",
-      "name": "Sample - Microsoft Azure Data Explorer v2 - 3.1.5",
+      "name": "Sample - Microsoft Azure Data Explorer v2 - 3.1.6",
       "description": "Use-case playbooks for the \"Microsoft Azure Data Explorer v2\" connector: a table health check (existence and schema) and a KQL query triage that branches on whether the query returned rows. Clone these into your own collection before editing; the sample collection is replaced on connector upgrade.",
       "visible": true,
       "image": null,
@@ -139,7 +139,7 @@
                   "database": "{{ vars.database }}"
                 },
                 "mock_result": "{\n  \"data\": {\n    \"tables\": [\n      \"SampleTable\",\n      \"AuditEvents\"\n    ],\n    \"count\": 2\n  },\n  \"status\": \"success\",\n  \"message\": \"\",\n  \"operation\": \"list_tables\"\n}",
-                "version": "3.1.5",
+                "version": "3.1.6",
                 "name": "Microsoft Azure Data Explorer v2",
                 "operationTitle": "List Tables",
                 "step_variables": [],
@@ -192,7 +192,7 @@
                   "database": "{{ vars.database }}"
                 },
                 "mock_result": "{\n  \"data\": {\n    \"table\": \"SampleTable\",\n    \"columns\": {\n      \"Timestamp\": \"datetime\",\n      \"Message\": \"string\"\n    },\n    \"column_order\": [\n      \"Timestamp\",\n      \"Message\"\n    ]\n  },\n  \"status\": \"success\",\n  \"message\": \"\",\n  \"operation\": \"get_table_schema\"\n}",
-                "version": "3.1.5",
+                "version": "3.1.6",
                 "name": "Microsoft Azure Data Explorer v2",
                 "operationTitle": "Get Table Schema",
                 "step_variables": [],
@@ -533,7 +533,7 @@
                   "database": "{{ vars.database }}"
                 },
                 "mock_result": "{\n  \"data\": {\n    \"tables\": [\n      {\n        \"name\": \"PrimaryResult\",\n        \"index\": 0,\n        \"columns\": [\n          \"One\"\n        ],\n        \"column_types\": [\n          \"int\"\n        ],\n        \"rows\": [\n          [\n            1\n          ]\n        ],\n        \"records\": [\n          {\n            \"One\": 1\n          }\n        ]\n      }\n    ],\n    \"primary\": {\n      \"name\": \"PrimaryResult\",\n      \"index\": 0,\n      \"columns\": [\n        \"One\"\n      ],\n      \"column_types\": [\n        \"int\"\n      ],\n      \"rows\": [\n        [\n          1\n        ]\n      ],\n      \"records\": [\n        {\n          \"One\": 1\n        }\n      ]\n    },\n    \"row_count\": 1,\n    \"status\": {},\n    \"csl\": \"print One=1\",\n    \"database\": \"SampleDB\"\n  },\n  \"status\": \"success\",\n  \"message\": \"\",\n  \"operation\": \"execute_query\"\n}",
-                "version": "3.1.5",
+                "version": "3.1.6",
                 "name": "Microsoft Azure Data Explorer v2",
                 "operationTitle": "Execute KQL Query",
                 "step_variables": [],
@@ -776,7 +776,7 @@
               "arguments": {
                 "connector": "microsoft-adx-v2",
                 "operation": "health_check",
-                "version": "3.1.5",
+                "version": "3.1.6",
                 "name": "Microsoft Azure Data Explorer v2",
                 "operationTitle": "Health Check",
                 "step_variables": [],
@@ -970,7 +970,7 @@
                   "database": "{{ vars.input.params.database }}",
                   "request_properties": "{{ vars.input.params.request_properties }}"
                 },
-                "version": "3.1.5",
+                "version": "3.1.6",
                 "name": "Microsoft Azure Data Explorer v2",
                 "operationTitle": "Execute Management Command",
                 "step_variables": [],
@@ -1184,7 +1184,7 @@
                   "data_format": "{{ vars.input.params.data_format }}",
                   "mapping_name": "{{ vars.input.params.mapping_name }}"
                 },
-                "version": "3.1.5",
+                "version": "3.1.6",
                 "name": "Microsoft Azure Data Explorer v2",
                 "operationTitle": "Ingest Inline Data",
                 "step_variables": [],
@@ -1343,7 +1343,7 @@
               "arguments": {
                 "connector": "microsoft-adx-v2",
                 "operation": "list_databases",
-                "version": "3.1.5",
+                "version": "3.1.6",
                 "name": "Microsoft Azure Data Explorer v2",
                 "operationTitle": "List Databases",
                 "step_variables": [],
@@ -1557,7 +1557,7 @@
                   "request_body": "{{ vars.input.params.request_body }}",
                   "extra_headers": "{{ vars.input.params.extra_headers }}"
                 },
-                "version": "3.1.5",
+                "version": "3.1.6",
                 "name": "Microsoft Azure Data Explorer v2",
                 "operationTitle": "Execute API Request",
                 "step_variables": [],

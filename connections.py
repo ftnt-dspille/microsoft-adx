@@ -25,7 +25,7 @@ import json
 import threading
 import time
 import uuid
-from urllib.parse import quote, unquote, urlparse
+from urllib.parse import quote, unquote, urlparse, urlsplit
 
 import requests
 
@@ -156,6 +156,25 @@ def extract_status(payload: dict) -> dict:
 DEFAULT_AUTHORITY = 'https://login.microsoftonline.com'
 
 
+def override_base(value, default: str, label: str) -> str:
+    """The base URL of an optional override field. Empty means the real service (``default``); anything else
+    must be an http(s) URL with no credentials, query or fragment, so a mock server or proxy can stand in."""
+    value = str(value or '').strip()
+    if not value:
+        return default
+    try:
+        parts = urlsplit(value)
+        valid = (parts.scheme in ('http', 'https') and bool(parts.hostname) and not parts.username
+                 and not parts.password and not parts.query and not parts.fragment)
+    except ValueError:
+        valid = False
+    if not valid:
+        raise ConnectorError('%s must be an http or https URL without credentials, query or fragment: %r'
+                             % (label, value))
+    return value.rstrip('/')
+
+
+
 def normalize_authority(host: str) -> str:
     """The Entra ID authority host, normalized.
 
@@ -188,7 +207,8 @@ class ADXClient:
     def __init__(self, cluster_url: str, tenant_id: str, client_id: str,
                  client_secret: str, database: str = None,
                  verify_ssl: bool = True, timeout: int = DEFAULT_TIMEOUT,
-                 authority_host: str = DEFAULT_AUTHORITY):
+                 authority_host: str = DEFAULT_AUTHORITY, auth_base_url: str = None,
+                 api_base_url: str = None):
         self.cluster = normalize_cluster(cluster_url)
         self.tenant_id = (tenant_id or '').strip()
         self.client_id = (client_id or '').strip()
@@ -203,11 +223,19 @@ class ADXClient:
         self.verify_ssl = verify_ssl if verify_ssl is not None else True
         self.timeout = int(timeout or DEFAULT_TIMEOUT)
         self.authority_host = normalize_authority(authority_host)
+        # Optional overrides (empty = the real hosts) so a mock server can stand in for demos and tests. The token
+        # scope keeps naming the real cluster; only the place calls are sent to changes.
+        self._authority_overridden = bool(str(auth_base_url or '').strip())
+        self.authority_host = override_base(auth_base_url, self.authority_host, 'Authority base URL (override)')
+        self.base_url = override_base(api_base_url, self.cluster, 'API base URL (override)')
         self.session = requests.Session()
 
     # --- auth -----------------------------------------------------------
 
     def _authority(self, version: str) -> str:
+        # The default keeps its historical '//' before oauth2 (Entra accepts it); an override gets a clean path.
+        if self._authority_overridden:
+            version = version.lstrip('/')
         return '{0}/{1}/{2}'.format(self.authority_host, self.tenant_id, version)
 
     def _fetch_token(self) -> dict:
@@ -281,7 +309,7 @@ class ADXClient:
         A raw_body (text) is sent as the request body instead of json_body (streaming ingestion).
         """
         method = (method or 'GET').upper()
-        url = self.cluster + safe_endpoint(endpoint)
+        url = self.base_url + safe_endpoint(endpoint)
         headers = self._headers()
         if content_type:
             headers['Content-Type'] = content_type

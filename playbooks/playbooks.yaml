@@ -14,7 +14,7 @@
 # Live runs need the connector configured with an Entra ID app registration
 # that holds Database Viewer on the target database (Database Ingestor for ingest steps).
 
-collection: Sample - Microsoft Azure Data Explorer v2 - 3.1.5
+collection: Sample - Microsoft Azure Data Explorer v2 - 3.1.6
 description: >-
   Use-case playbooks for the "Microsoft Azure Data Explorer v2" connector:
   a table health check (existence and schema) and a KQL query triage that

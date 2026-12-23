@@ -1,0 +1,55 @@
+{
+  "name": "execute_query err-400 step 0",
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/v1/rest/query",
+    "bodyPatterns": [
+      {
+        "contains": "nosuchdb"
+      }
+    ]
+  },
+  "response": {
+    "status": 400,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "jsonBody": {
+      "error": {
+        "code": "BadRequest_EntityNotFound",
+        "message": "Entity ID 'nosuchdb' of kind 'Database' was not found.",
+        "@type": "Kusto.Data.Exceptions.EntityNotFoundException",
+        "@message": "Entity ID 'nosuchdb' of kind 'Database' was not found.",
+        "@context": {
+          "timestamp": "1970-01-01T00:00:00.0000000Z",
+          "serviceAlias": "ADX-EXAMPLE",
+          "machineName": "KEngine000000",
+          "processName": "Kusto.WinSvc.Svc",
+          "processId": 1,
+          "threadId": 1,
+          "appDomainName": "Kusto.WinSvc.Svc.exe",
+          "clientRequestId": "KustoWebClient.0",
+          "activityId": "00000000-0000-0000-0000-000000000000",
+          "subActivityId": "00000000-0000-0000-0000-000000000000",
+          "activityType": "PO-OWIN-CallContext",
+          "parentActivityId": "00000000-0000-0000-0000-000000000000",
+          "activityStack": "(Activity stack: CRID=KustoWebClient.0 ARID=0 > PO-OWIN-CallContext/0)"
+        },
+        "@permanent": true
+      }
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "execute_query",
+      "case": "err-400",
+      "step": 0,
+      "kind": "error",
+      "provenance": "derived",
+      "auth": true,
+      "host": "cluster",
+      "note": "Derived from the Kusto REST API v1 reference and the connector parser; the test ADX cluster was stopped and starting it was not permitted in this run."
+    }
+  }
+}

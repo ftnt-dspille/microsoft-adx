@@ -1,0 +1,50 @@
+{
+  "name": "ingest_inline ok-normal step 0",
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/v1/rest/ingest/soc/AdxConnectorProbe",
+    "queryParameters": {
+      "streamFormat": {
+        "equalTo": "Csv"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "jsonBody": {
+      "Tables": [
+        {
+          "TableName": "Table_0",
+          "Columns": [
+            {
+              "ColumnName": "ConsumedRecordsCount",
+              "DataType": "Int64",
+              "ColumnType": "long"
+            }
+          ],
+          "Rows": [
+            [
+              2
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "ingest_inline",
+      "case": "ok-normal",
+      "step": 0,
+      "kind": "success",
+      "provenance": "derived",
+      "auth": true,
+      "host": "cluster",
+      "note": "Derived from the Kusto REST API v1 reference and the connector parser; the test ADX cluster was stopped and starting it was not permitted in this run."
+    }
+  }
+}

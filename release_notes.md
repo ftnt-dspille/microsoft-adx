@@ -1,5 +1,9 @@
 # Release notes
 
+## 3.1.6
+
+- Optional base-URL override fields (leave empty for the real service; set to a mock server for demos and tests). With the fields empty nothing changes.
+
 ## 3.1.5
 
 Sample playbooks now cover every operation: 5 per-operation playbooks were added beside the existing use-case playbooks. Each one takes its operation's parameters as typed inputs, makes one connector call and returns a summary. The sample collection is renamed to "Sample - Microsoft Azure Data Explorer v2 - 3.1.5".

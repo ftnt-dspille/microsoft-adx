@@ -1,0 +1,36 @@
+{
+  "schema_version": "1",
+  "name": "microsoft-adx-v2",
+  "version": "3.1.5",
+  "vendor": "Azure Data Explorer (Kusto)",
+  "product": "Azure Data Explorer",
+  "connector": "query-azure-data-explorer-and-stream-data-into-it",
+  "operations": [
+    "health_check",
+    "execute_query",
+    "execute_management_command",
+    "ingest_inline",
+    "list_databases",
+    "list_tables",
+    "get_table_schema",
+    "execute_api_request",
+    "get_database_options",
+    "get_table_options"
+  ],
+  "data_class": "tenant",
+  "recorded_at": null,
+  "sources": [
+    {
+      "vendor": "Azure Data Explorer (Kusto)",
+      "api_version": "v1"
+    }
+  ],
+  "api_version": "v1",
+  "hosts": {
+    "login": "https://login.microsoftonline.com",
+    "cluster": "https://adx-example.eastus.kusto.windows.net"
+  },
+  "match": {
+    "query": "relaxed"
+  }
+}

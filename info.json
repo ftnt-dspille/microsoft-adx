@@ -1,7 +1,7 @@
 {
   "name": "microsoft-adx-v2",
   "label": "Microsoft Azure Data Explorer v2",
-  "version": "3.1.5",
+  "version": "3.1.6",
   "description": "Microsoft Azure Data Explorer (Kusto) connector. Runs KQL queries and management commands against a cluster through the Kusto REST API, streams inline data into tables, inspects databases, tables and schemas, and can call any REST endpoint on the cluster. Authenticates with a Microsoft Entra ID app registration (client credentials: tenant ID, client ID, client secret); grant the app Database User (or higher) rights on the target databases. Operations: execute KQL query, execute management command, ingest inline data (CSV, JSON, TSV and other text formats), list databases, list tables, get table schema, and execute API request: any /v1/rest endpoint on the configured cluster, so new REST capabilities are usable without a connector update.",
   "publisher": "Fortinet",
   "category": "Analytics and SIEM",
@@ -79,6 +79,28 @@
         "description": "(Optional) Microsoft Entra ID authority host. Leave empty for the global cloud (https://login.microsoftonline.com); sovereign clouds set their own, for example https://login.microsoftonline.us.",
         "isOnChange": false,
         "onchange": {}
+      },
+      {
+        "title": "Authority Base URL (override)",
+        "name": "auth_base_url",
+        "type": "text",
+        "required": false,
+        "editable": true,
+        "visible": true,
+        "value": "",
+        "description": "Microsoft Entra ID login URL, for example https://login.microsoftonline.com. Leave empty for the real service; set to a mock server for demos and tests.",
+        "tooltip": "Microsoft Entra ID login URL, for example https://login.microsoftonline.com. Leave empty for the real service; set to a mock server for demos and tests."
+      },
+      {
+        "title": "API Base URL (override)",
+        "name": "api_base_url",
+        "type": "text",
+        "required": false,
+        "editable": true,
+        "visible": true,
+        "value": "",
+        "description": "Kusto cluster URL that calls are sent to instead of the cluster URL above (the token scope still names the cluster). Leave empty for the real service; set to a mock server for demos and tests.",
+        "tooltip": "Kusto cluster URL that calls are sent to instead of the cluster URL above (the token scope still names the cluster). Leave empty for the real service; set to a mock server for demos and tests."
       },
       {
         "name": "verify_ssl",

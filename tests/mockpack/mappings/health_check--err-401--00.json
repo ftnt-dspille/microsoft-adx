@@ -1,0 +1,36 @@
+{
+  "name": "health_check err-401 step 0",
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/c01f5783-c055-5293-b2ec-6810e9edfb46/oauth2/v2.0/token"
+  },
+  "response": {
+    "status": 401,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "jsonBody": {
+      "error": "invalid_client",
+      "error_description": "AADSTS7000215: Invalid client secret provided. Ensure the secret being sent in the request is the client secret value, not the client secret ID, for a secret added to app.",
+      "error_codes": [
+        7000215
+      ],
+      "timestamp": "1970-01-01 00:00:00Z",
+      "trace_id": "00000000-0000-0000-0000-000000000000",
+      "correlation_id": "00000000-0000-0000-0000-000000000000"
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "health_check",
+      "case": "err-401",
+      "step": 0,
+      "kind": "error",
+      "provenance": "derived",
+      "auth": false,
+      "host": "login",
+      "note": "Derived from the Microsoft identity platform error reference (AADSTS7000215)."
+    }
+  }
+}
