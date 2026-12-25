@@ -13,7 +13,7 @@
       "description": "Use-case playbooks for the \"Microsoft Azure Data Explorer v2\" connector: a table health check (existence and schema) and a KQL query triage that branches on whether the query returned rows. Clone these into your own collection before editing; the sample collection is replaced on connector upgrade.",
       "visible": true,
       "image": null,
-      "uuid": "72465477-ba4c-5ed7-b227-4020f6f4c9dd",
+      "uuid": "c10aa835-60fd-519a-aa7c-48a6f0e26c77",
       "recordTags": [
         "microsoft-adx-v2",
         "Microsoft",
@@ -37,10 +37,10 @@
             "timestamp_column"
           ],
           "synchronous": false,
-          "lastModifyDate": 1796687181,
-          "collection": "/api/3/workflow_collections/72465477-ba4c-5ed7-b227-4020f6f4c9dd",
+          "lastModifyDate": 1798165848,
+          "collection": "/api/3/workflow_collections/c10aa835-60fd-519a-aa7c-48a6f0e26c77",
           "versions": [],
-          "triggerStep": "/api/3/workflow_steps/f80580c2-8a95-50ed-9fcc-33692ef1dbde",
+          "triggerStep": "/api/3/workflow_steps/012d011d-9f8d-54b5-ac72-a8968d52f9e2",
           "steps": [
             {
               "@type": "WorkflowStep",
@@ -109,7 +109,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/f414d039-bb0d-4e59-9c39-a8f1e880b18a",
               "group": null,
-              "uuid": "f80580c2-8a95-50ed-9fcc-33692ef1dbde"
+              "uuid": "012d011d-9f8d-54b5-ac72-a8968d52f9e2"
             },
             {
               "@type": "WorkflowStep",
@@ -125,7 +125,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
               "group": null,
-              "uuid": "c78337f5-ae38-5c58-aa6f-39d36987c6a9"
+              "uuid": "fcb6a85c-d512-5838-9172-fc8661fa2be2"
             },
             {
               "@type": "WorkflowStep",
@@ -150,7 +150,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
               "group": null,
-              "uuid": "0e58e82a-3ac3-5d32-bb81-7bf36e960ba2"
+              "uuid": "61a68e89-e285-578b-952f-3fa10c834af0"
             },
             {
               "@type": "WorkflowStep",
@@ -161,13 +161,13 @@
                   {
                     "option": "Table is in the database",
                     "condition": "{{ vars.table in vars.steps.List_Tables.data.tables }}",
-                    "step_iri": "/api/3/workflow_steps/f922bb0a-ed21-5ea6-9b73-474306edf0d8",
+                    "step_iri": "/api/3/workflow_steps/b82439b3-3000-59ab-b3a4-2a3da01af5fa",
                     "step_name": "Get Schema"
                   },
                   {
                     "option": "Else",
                     "default": true,
-                    "step_iri": "/api/3/workflow_steps/4730697b-d30c-5acc-bcb0-78187ec1e94c",
+                    "step_iri": "/api/3/workflow_steps/82979637-623e-5029-a985-4615ef683980",
                     "step_name": "Mark Table Missing"
                   }
                 ]
@@ -177,7 +177,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
               "group": null,
-              "uuid": "c9d49797-a43e-5f20-bce3-67972ce9d8d0"
+              "uuid": "3a6f494e-5106-5dda-880f-21c86e67bc61"
             },
             {
               "@type": "WorkflowStep",
@@ -203,7 +203,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
               "group": null,
-              "uuid": "f922bb0a-ed21-5ea6-9b73-474306edf0d8"
+              "uuid": "b82439b3-3000-59ab-b3a4-2a3da01af5fa"
             },
             {
               "@type": "WorkflowStep",
@@ -214,13 +214,13 @@
                   {
                     "option": "Timestamp column exists",
                     "condition": "{{ vars.timestamp_column in vars.steps.Get_Schema.data.columns }}",
-                    "step_iri": "/api/3/workflow_steps/d8fe6a6b-bf82-5e24-8bdd-21e4d87f86f1",
+                    "step_iri": "/api/3/workflow_steps/c375441c-2eb8-5493-be0e-2c84899ce2a6",
                     "step_name": "Mark Ok"
                   },
                   {
                     "option": "Else",
                     "default": true,
-                    "step_iri": "/api/3/workflow_steps/f11e930d-8f76-5109-a7d2-0310868af886",
+                    "step_iri": "/api/3/workflow_steps/b7d9ebcd-0881-5af8-b237-e1d766f02e65",
                     "step_name": "Mark Missing Column"
                   }
                 ]
@@ -230,7 +230,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
               "group": null,
-              "uuid": "d6b0d959-3464-5376-b5a1-6eb11df79a03"
+              "uuid": "ad40b933-fd4d-5f92-a5f8-4b8c28401ffd"
             },
             {
               "@type": "WorkflowStep",
@@ -246,7 +246,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
               "group": null,
-              "uuid": "d8fe6a6b-bf82-5e24-8bdd-21e4d87f86f1"
+              "uuid": "c375441c-2eb8-5493-be0e-2c84899ce2a6"
             },
             {
               "@type": "WorkflowStep",
@@ -262,7 +262,7 @@
               "left": "540",
               "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
               "group": null,
-              "uuid": "4730697b-d30c-5acc-bcb0-78187ec1e94c"
+              "uuid": "82979637-623e-5029-a985-4615ef683980"
             },
             {
               "@type": "WorkflowStep",
@@ -278,7 +278,7 @@
               "left": "540",
               "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
               "group": null,
-              "uuid": "f11e930d-8f76-5109-a7d2-0310868af886"
+              "uuid": "b7d9ebcd-0881-5af8-b237-e1d766f02e65"
             },
             {
               "@type": "WorkflowStep",
@@ -289,7 +289,7 @@
                 "operation": "no_op",
                 "config": "",
                 "params": {},
-                "version": "3.7.2",
+                "version": "3.7.3",
                 "name": "Utilities",
                 "operationTitle": "Utils: No Operation",
                 "step_variables": [],
@@ -300,126 +300,126 @@
               "left": "540",
               "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
               "group": null,
-              "uuid": "7197acbe-b486-50dd-aa05-80feeb38f387"
+              "uuid": "41c06879-ad90-5e08-8454-50e5515d3ab9"
             }
           ],
           "routes": [
             {
               "@type": "WorkflowRoute",
               "name": "Start -> Resolve Inputs",
-              "targetStep": "/api/3/workflow_steps/c78337f5-ae38-5c58-aa6f-39d36987c6a9",
-              "sourceStep": "/api/3/workflow_steps/f80580c2-8a95-50ed-9fcc-33692ef1dbde",
+              "targetStep": "/api/3/workflow_steps/fcb6a85c-d512-5838-9172-fc8661fa2be2",
+              "sourceStep": "/api/3/workflow_steps/012d011d-9f8d-54b5-ac72-a8968d52f9e2",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "fa490c5c-60a7-5e74-8aa8-9a72f573d9c0"
+              "uuid": "6b6321f1-fc66-5cb0-83dd-f0a4906b635e"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Resolve Inputs -> List Tables",
-              "targetStep": "/api/3/workflow_steps/0e58e82a-3ac3-5d32-bb81-7bf36e960ba2",
-              "sourceStep": "/api/3/workflow_steps/c78337f5-ae38-5c58-aa6f-39d36987c6a9",
+              "targetStep": "/api/3/workflow_steps/61a68e89-e285-578b-952f-3fa10c834af0",
+              "sourceStep": "/api/3/workflow_steps/fcb6a85c-d512-5838-9172-fc8661fa2be2",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "be0e44da-4d31-531e-b7ef-9419642eaffe"
+              "uuid": "5aa5fb60-343c-5952-bde9-6d278d2b23dc"
             },
             {
               "@type": "WorkflowRoute",
               "name": "List Tables -> Table Exists",
-              "targetStep": "/api/3/workflow_steps/c9d49797-a43e-5f20-bce3-67972ce9d8d0",
-              "sourceStep": "/api/3/workflow_steps/0e58e82a-3ac3-5d32-bb81-7bf36e960ba2",
+              "targetStep": "/api/3/workflow_steps/3a6f494e-5106-5dda-880f-21c86e67bc61",
+              "sourceStep": "/api/3/workflow_steps/61a68e89-e285-578b-952f-3fa10c834af0",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "018c4b57-ad5b-5a16-b424-c120463d2586"
+              "uuid": "0e643611-0fc7-56ed-9d89-a6582760042e"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Table Exists -> Get Schema",
-              "targetStep": "/api/3/workflow_steps/f922bb0a-ed21-5ea6-9b73-474306edf0d8",
-              "sourceStep": "/api/3/workflow_steps/c9d49797-a43e-5f20-bce3-67972ce9d8d0",
+              "targetStep": "/api/3/workflow_steps/b82439b3-3000-59ab-b3a4-2a3da01af5fa",
+              "sourceStep": "/api/3/workflow_steps/3a6f494e-5106-5dda-880f-21c86e67bc61",
               "label": "Table is in the database",
               "isExecuted": false,
               "group": null,
-              "uuid": "46a544cf-d764-576d-924d-aa30ccedc9ab"
+              "uuid": "e7e7b04b-50ba-5de7-a711-8f22a0d22164"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Table Exists -> Mark Table Missing",
-              "targetStep": "/api/3/workflow_steps/4730697b-d30c-5acc-bcb0-78187ec1e94c",
-              "sourceStep": "/api/3/workflow_steps/c9d49797-a43e-5f20-bce3-67972ce9d8d0",
+              "targetStep": "/api/3/workflow_steps/82979637-623e-5029-a985-4615ef683980",
+              "sourceStep": "/api/3/workflow_steps/3a6f494e-5106-5dda-880f-21c86e67bc61",
               "label": "Else",
               "isExecuted": false,
               "group": null,
-              "uuid": "1b3ac052-6026-571e-9054-a0e796adc561"
+              "uuid": "975d46bc-c770-54b6-b6f3-75751398bbab"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Get Schema -> Column Present",
-              "targetStep": "/api/3/workflow_steps/d6b0d959-3464-5376-b5a1-6eb11df79a03",
-              "sourceStep": "/api/3/workflow_steps/f922bb0a-ed21-5ea6-9b73-474306edf0d8",
+              "targetStep": "/api/3/workflow_steps/ad40b933-fd4d-5f92-a5f8-4b8c28401ffd",
+              "sourceStep": "/api/3/workflow_steps/b82439b3-3000-59ab-b3a4-2a3da01af5fa",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "f60f1494-3a2e-5a95-9700-a87b77a9a1c5"
+              "uuid": "72d44968-7a45-57a1-af9e-733d0d215b7f"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Column Present -> Mark Ok",
-              "targetStep": "/api/3/workflow_steps/d8fe6a6b-bf82-5e24-8bdd-21e4d87f86f1",
-              "sourceStep": "/api/3/workflow_steps/d6b0d959-3464-5376-b5a1-6eb11df79a03",
+              "targetStep": "/api/3/workflow_steps/c375441c-2eb8-5493-be0e-2c84899ce2a6",
+              "sourceStep": "/api/3/workflow_steps/ad40b933-fd4d-5f92-a5f8-4b8c28401ffd",
               "label": "Timestamp column exists",
               "isExecuted": false,
               "group": null,
-              "uuid": "ae9f0ef6-d5af-511a-a0cd-1b8747940207"
+              "uuid": "517eb62a-85e4-5d56-836e-c9d6dccc3631"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Column Present -> Mark Missing Column",
-              "targetStep": "/api/3/workflow_steps/f11e930d-8f76-5109-a7d2-0310868af886",
-              "sourceStep": "/api/3/workflow_steps/d6b0d959-3464-5376-b5a1-6eb11df79a03",
+              "targetStep": "/api/3/workflow_steps/b7d9ebcd-0881-5af8-b237-e1d766f02e65",
+              "sourceStep": "/api/3/workflow_steps/ad40b933-fd4d-5f92-a5f8-4b8c28401ffd",
               "label": "Else",
               "isExecuted": false,
               "group": null,
-              "uuid": "e4137720-06cb-5fc1-9680-aa1a3ea91601"
+              "uuid": "2201702b-8f0f-50bf-a623-6f20d2b9e8c7"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Mark Ok -> End Health Check",
-              "targetStep": "/api/3/workflow_steps/7197acbe-b486-50dd-aa05-80feeb38f387",
-              "sourceStep": "/api/3/workflow_steps/d8fe6a6b-bf82-5e24-8bdd-21e4d87f86f1",
+              "targetStep": "/api/3/workflow_steps/41c06879-ad90-5e08-8454-50e5515d3ab9",
+              "sourceStep": "/api/3/workflow_steps/c375441c-2eb8-5493-be0e-2c84899ce2a6",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "ec31d0c4-9663-549f-bf3d-4ddeb2b6ebc0"
+              "uuid": "b7523f5b-4a16-506a-9e10-b66f315df7af"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Mark Table Missing -> End Health Check",
-              "targetStep": "/api/3/workflow_steps/7197acbe-b486-50dd-aa05-80feeb38f387",
-              "sourceStep": "/api/3/workflow_steps/4730697b-d30c-5acc-bcb0-78187ec1e94c",
+              "targetStep": "/api/3/workflow_steps/41c06879-ad90-5e08-8454-50e5515d3ab9",
+              "sourceStep": "/api/3/workflow_steps/82979637-623e-5029-a985-4615ef683980",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "8e01dd5f-e872-5327-9c14-d3e5e7625c42"
+              "uuid": "15ea2592-8e0b-5ff7-8ef0-08b61c086219"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Mark Missing Column -> End Health Check",
-              "targetStep": "/api/3/workflow_steps/7197acbe-b486-50dd-aa05-80feeb38f387",
-              "sourceStep": "/api/3/workflow_steps/f11e930d-8f76-5109-a7d2-0310868af886",
+              "targetStep": "/api/3/workflow_steps/41c06879-ad90-5e08-8454-50e5515d3ab9",
+              "sourceStep": "/api/3/workflow_steps/b7d9ebcd-0881-5af8-b237-e1d766f02e65",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "1e2135c3-e3ab-5f59-83b6-d9164186c0c2"
+              "uuid": "52e84a5e-041f-5da5-81ae-84dea30a1741"
             }
           ],
           "groups": [],
           "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
           "playbookOrigin": null,
           "isEditable": true,
-          "uuid": "ac7d1295-f0f2-5276-834d-1515886ec92d",
+          "uuid": "e9c6d2dd-77d4-572e-b636-9d3d6c4b47d9",
           "owners": [],
           "isPrivate": false
         },
@@ -439,10 +439,10 @@
             "database"
           ],
           "synchronous": false,
-          "lastModifyDate": 1796687181,
-          "collection": "/api/3/workflow_collections/72465477-ba4c-5ed7-b227-4020f6f4c9dd",
+          "lastModifyDate": 1798165848,
+          "collection": "/api/3/workflow_collections/c10aa835-60fd-519a-aa7c-48a6f0e26c77",
           "versions": [],
-          "triggerStep": "/api/3/workflow_steps/61e9fd7d-1061-55d7-aa2f-6dbcd16ad6f0",
+          "triggerStep": "/api/3/workflow_steps/220280df-4f6a-5648-babb-1135b2821aaf",
           "steps": [
             {
               "@type": "WorkflowStep",
@@ -503,7 +503,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/f414d039-bb0d-4e59-9c39-a8f1e880b18a",
               "group": null,
-              "uuid": "61e9fd7d-1061-55d7-aa2f-6dbcd16ad6f0"
+              "uuid": "220280df-4f6a-5648-babb-1135b2821aaf"
             },
             {
               "@type": "WorkflowStep",
@@ -518,7 +518,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
               "group": null,
-              "uuid": "7d59b536-85c3-57ba-860c-58af83dfa9ed"
+              "uuid": "86ebc3fd-d934-5f17-bcce-02055b548236"
             },
             {
               "@type": "WorkflowStep",
@@ -544,7 +544,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
               "group": null,
-              "uuid": "324c8929-d277-5f52-8694-38bec32f9f1b"
+              "uuid": "1bf15555-cdb9-594f-8e99-435c007de524"
             },
             {
               "@type": "WorkflowStep",
@@ -555,13 +555,13 @@
                   {
                     "option": "Query returned rows",
                     "condition": "{{ vars.steps.Run_Query.data.row_count | default(0) > 0 }}",
-                    "step_iri": "/api/3/workflow_steps/6ac899e1-519b-51e6-9fd3-bc7765acd148",
+                    "step_iri": "/api/3/workflow_steps/5dfeb064-be87-593e-bf14-f76e4b8f030b",
                     "step_name": "Mark Hits"
                   },
                   {
                     "option": "Else",
                     "default": true,
-                    "step_iri": "/api/3/workflow_steps/673e3bef-dc23-5fd0-ad3c-4b50b08a728e",
+                    "step_iri": "/api/3/workflow_steps/d0bb662d-6c55-5547-b1ca-da1a908bc4a3",
                     "step_name": "Mark No Hits"
                   }
                 ]
@@ -571,7 +571,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
               "group": null,
-              "uuid": "71eb7848-6614-58fa-863b-44e67e0da471"
+              "uuid": "18ea5647-a506-5f50-aca2-841cc4bf1a77"
             },
             {
               "@type": "WorkflowStep",
@@ -587,7 +587,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
               "group": null,
-              "uuid": "6ac899e1-519b-51e6-9fd3-bc7765acd148"
+              "uuid": "5dfeb064-be87-593e-bf14-f76e4b8f030b"
             },
             {
               "@type": "WorkflowStep",
@@ -603,7 +603,7 @@
               "left": "540",
               "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
               "group": null,
-              "uuid": "673e3bef-dc23-5fd0-ad3c-4b50b08a728e"
+              "uuid": "d0bb662d-6c55-5547-b1ca-da1a908bc4a3"
             },
             {
               "@type": "WorkflowStep",
@@ -614,7 +614,7 @@
                 "operation": "no_op",
                 "config": "",
                 "params": {},
-                "version": "3.7.2",
+                "version": "3.7.3",
                 "name": "Utilities",
                 "operationTitle": "Utils: No Operation",
                 "step_variables": [],
@@ -625,86 +625,765 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
               "group": null,
-              "uuid": "754020a8-4da3-5b18-8426-34961cd9c3e3"
+              "uuid": "47e593dc-2692-5757-92c6-0123301a2305"
             }
           ],
           "routes": [
             {
               "@type": "WorkflowRoute",
               "name": "Start -> Resolve Inputs",
-              "targetStep": "/api/3/workflow_steps/7d59b536-85c3-57ba-860c-58af83dfa9ed",
-              "sourceStep": "/api/3/workflow_steps/61e9fd7d-1061-55d7-aa2f-6dbcd16ad6f0",
+              "targetStep": "/api/3/workflow_steps/86ebc3fd-d934-5f17-bcce-02055b548236",
+              "sourceStep": "/api/3/workflow_steps/220280df-4f6a-5648-babb-1135b2821aaf",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "9d8220b1-0114-5ae4-a139-966802c9674f"
+              "uuid": "15db3b89-78ac-5b8c-9bf9-3a8b16d5a502"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Resolve Inputs -> Run Query",
-              "targetStep": "/api/3/workflow_steps/324c8929-d277-5f52-8694-38bec32f9f1b",
-              "sourceStep": "/api/3/workflow_steps/7d59b536-85c3-57ba-860c-58af83dfa9ed",
+              "targetStep": "/api/3/workflow_steps/1bf15555-cdb9-594f-8e99-435c007de524",
+              "sourceStep": "/api/3/workflow_steps/86ebc3fd-d934-5f17-bcce-02055b548236",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "566a5583-24fe-58fe-ad73-df9b65d7a774"
+              "uuid": "101a64c2-622a-504d-a742-2e74cf9710ed"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Run Query -> Has Rows",
-              "targetStep": "/api/3/workflow_steps/71eb7848-6614-58fa-863b-44e67e0da471",
-              "sourceStep": "/api/3/workflow_steps/324c8929-d277-5f52-8694-38bec32f9f1b",
+              "targetStep": "/api/3/workflow_steps/18ea5647-a506-5f50-aca2-841cc4bf1a77",
+              "sourceStep": "/api/3/workflow_steps/1bf15555-cdb9-594f-8e99-435c007de524",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "7039c0dd-38f9-53ec-ae5a-a7ca6b1498d5"
+              "uuid": "b91d92fb-4b1a-5222-a0e5-f7f94136160d"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Has Rows -> Mark Hits",
-              "targetStep": "/api/3/workflow_steps/6ac899e1-519b-51e6-9fd3-bc7765acd148",
-              "sourceStep": "/api/3/workflow_steps/71eb7848-6614-58fa-863b-44e67e0da471",
+              "targetStep": "/api/3/workflow_steps/5dfeb064-be87-593e-bf14-f76e4b8f030b",
+              "sourceStep": "/api/3/workflow_steps/18ea5647-a506-5f50-aca2-841cc4bf1a77",
               "label": "Query returned rows",
               "isExecuted": false,
               "group": null,
-              "uuid": "4332459b-4497-5064-9764-0cf9311caae4"
+              "uuid": "687d0747-72e8-5cbc-a37a-a6b480935e01"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Has Rows -> Mark No Hits",
-              "targetStep": "/api/3/workflow_steps/673e3bef-dc23-5fd0-ad3c-4b50b08a728e",
-              "sourceStep": "/api/3/workflow_steps/71eb7848-6614-58fa-863b-44e67e0da471",
+              "targetStep": "/api/3/workflow_steps/d0bb662d-6c55-5547-b1ca-da1a908bc4a3",
+              "sourceStep": "/api/3/workflow_steps/18ea5647-a506-5f50-aca2-841cc4bf1a77",
               "label": "Else",
               "isExecuted": false,
               "group": null,
-              "uuid": "9914938f-eb20-5db3-abd0-09d2f975b27a"
+              "uuid": "2107e5a9-4335-5dff-8d9b-edfc4af93b67"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Mark Hits -> End Triage",
-              "targetStep": "/api/3/workflow_steps/754020a8-4da3-5b18-8426-34961cd9c3e3",
-              "sourceStep": "/api/3/workflow_steps/6ac899e1-519b-51e6-9fd3-bc7765acd148",
+              "targetStep": "/api/3/workflow_steps/47e593dc-2692-5757-92c6-0123301a2305",
+              "sourceStep": "/api/3/workflow_steps/5dfeb064-be87-593e-bf14-f76e4b8f030b",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "43fcb935-de90-5cd3-b8ca-9feeabaf34ea"
+              "uuid": "dc45ba9f-d625-5570-bbd4-e6beb71feca0"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Mark No Hits -> End Triage",
-              "targetStep": "/api/3/workflow_steps/754020a8-4da3-5b18-8426-34961cd9c3e3",
-              "sourceStep": "/api/3/workflow_steps/673e3bef-dc23-5fd0-ad3c-4b50b08a728e",
+              "targetStep": "/api/3/workflow_steps/47e593dc-2692-5757-92c6-0123301a2305",
+              "sourceStep": "/api/3/workflow_steps/d0bb662d-6c55-5547-b1ca-da1a908bc4a3",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "ec35a65d-b540-57d1-a977-f8cdcc3c8293"
+              "uuid": "169b9f36-3784-5e9a-87b1-4201afd6bf99"
             }
           ],
           "groups": [],
           "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
           "playbookOrigin": null,
           "isEditable": true,
-          "uuid": "1a688e14-55c8-5ea1-a38e-f9bf4ec1f1dd",
+          "uuid": "bbbc3b5d-e295-5a57-b3a0-49d39b55cd7a",
+          "owners": [],
+          "isPrivate": false
+        },
+        {
+          "@type": "Workflow",
+          "name": "ADX Hunt an Address and Keep the Evidence",
+          "aliasName": null,
+          "tag": "",
+          "recordTags": [],
+          "description": "Looks for one IP address in the sign-in and network tables, writes one evidence row for each table that has it, and reads the rows back. Stops without writing when the input is not an IP address, a table is missing, or the address was not seen.\nInputs: address, hours (how far back, default 24), database (empty uses the default database). Outputs: outcome (stored, not_confirmed, not_seen, tables_missing, bad_input), hunt_id, summary.\nTables: SigninLogs (TimeGenerated, IPAddress, UserPrincipalName), NetworkTraffic (TimeGenerated, SourceIP, DestinationIP, DeviceName) and HuntEvidence, made once with .create table HuntEvidence (TimeStored:datetime, HuntId:string, Indicator:string, SourceTable:string, Hits:long, FirstSeen:datetime, LastSeen:datetime, Entities:string) and streaming ingestion on. Change the two hunt steps when your tables have other names. Permissions: Database Viewer to hunt, Database Ingestor to store.",
+          "isActive": true,
+          "debug": true,
+          "singleRecordExecution": false,
+          "remoteExecutableFlag": 0,
+          "parameters": [
+            "address",
+            "hours",
+            "database"
+          ],
+          "synchronous": false,
+          "lastModifyDate": 1798165848,
+          "collection": "/api/3/workflow_collections/c10aa835-60fd-519a-aa7c-48a6f0e26c77",
+          "versions": [],
+          "triggerStep": "/api/3/workflow_steps/1ec4d565-9109-5b63-9534-358fa30bb6ce",
+          "steps": [
+            {
+              "@type": "WorkflowStep",
+              "name": "Start",
+              "description": null,
+              "arguments": {
+                "inputVariables": [
+                  {
+                    "name": "address",
+                    "type": "string",
+                    "label": "IP Address",
+                    "formType": "text",
+                    "dataType": "text"
+                  },
+                  {
+                    "name": "hours",
+                    "type": "string",
+                    "label": "Hours to Look Back",
+                    "formType": "text",
+                    "dataType": "text"
+                  },
+                  {
+                    "name": "database",
+                    "type": "string",
+                    "label": "Database",
+                    "formType": "text",
+                    "dataType": "text"
+                  }
+                ],
+                "title": "Run ADX Address Hunt",
+                "resources": [
+                  "incidents"
+                ],
+                "route": "83282dfb-2f88-5101-8676-631659accd43",
+                "step_variables": {
+                  "input": {
+                    "params": {
+                      "address": "{{vars.request.data[\"address\"]}}",
+                      "hours": "{{vars.request.data[\"hours\"]}}",
+                      "database": "{{vars.request.data[\"database\"]}}"
+                    },
+                    "records": "{{vars.input.records}}"
+                  }
+                },
+                "triggerOnSource": true,
+                "triggerOnReplicate": false,
+                "noRecordExecution": true,
+                "singleRecordExecution": false,
+                "__triggerLimit": true,
+                "executeButtonText": "Execute",
+                "showToasterMessage": {
+                  "visible": false,
+                  "messageVisible": true
+                },
+                "displayConditions": {
+                  "incidents": {
+                    "sort": [],
+                    "limit": 30,
+                    "logic": "AND",
+                    "filters": []
+                  }
+                }
+              },
+              "status": null,
+              "top": "120",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/f414d039-bb0d-4e59-9c39-a8f1e880b18a",
+              "group": null,
+              "uuid": "1ec4d565-9109-5b63-9534-358fa30bb6ce"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Resolve Inputs",
+              "description": null,
+              "arguments": {
+                "address": "{{ vars.input.params.address | default('', true) | trim }}",
+                "hours": "{{ vars.input.params.hours | default('24', true) | int }}",
+                "database": "{{ vars.input.params.database | default('', true) }}",
+                "hunt_id": "hunt-{{ arrow.utcnow().int_timestamp }}"
+              },
+              "status": null,
+              "top": "250",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "93c6d70f-7117-50a3-95b0-007d3627e600"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Is An Address",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "An IP address",
+                    "condition": "{{ (vars.address | regex_search('^[0-9a-fA-F.:]+$')) is not none and (vars.address | ipaddr) is string }}",
+                    "step_iri": "/api/3/workflow_steps/dd03d21a-75c6-5922-ae42-9a1049d98506",
+                    "step_name": "List Tables"
+                  },
+                  {
+                    "option": "Else",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/cb490fb8-037e-548e-8a6b-0eaa7ca9aa5a",
+                    "step_name": "Mark Bad Input"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "380",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "02cbe0aa-926f-566e-838e-88608a221bfe"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "List Tables",
+              "description": null,
+              "arguments": {
+                "connector": "microsoft-adx-v2",
+                "operation": "list_tables",
+                "config": "",
+                "params": {
+                  "database": "{{ vars.database }}"
+                },
+                "mock_result": "{\n  \"data\": {\n    \"tables\": [\n      \"SigninLogs\",\n      \"NetworkTraffic\",\n      \"HuntEvidence\"\n    ],\n    \"count\": 3\n  },\n  \"status\": \"success\",\n  \"message\": \"\",\n  \"operation\": \"list_tables\"\n}",
+                "version": "3.1.6",
+                "name": "Microsoft Azure Data Explorer v2",
+                "operationTitle": "List Tables",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "510",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "dd03d21a-75c6-5922-ae42-9a1049d98506"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Tables Ready",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "All three tables are there",
+                    "condition": "{{ ['SigninLogs', 'NetworkTraffic', 'HuntEvidence'] | difference(vars.steps.List_Tables.data.tables) | length == 0 }}",
+                    "step_iri": "/api/3/workflow_steps/e7d64275-e99b-5299-8c38-e5755916af12",
+                    "step_name": "Hunt Signins"
+                  },
+                  {
+                    "option": "Else",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/bf620472-086b-5d6d-aa98-ea3e03fe6e84",
+                    "step_name": "Mark Tables Missing"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "640",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "1f9f9336-731f-52a8-b942-91b3908aec88"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Hunt Signins",
+              "description": null,
+              "arguments": {
+                "connector": "microsoft-adx-v2",
+                "operation": "execute_query",
+                "config": "",
+                "params": {
+                  "database": "{{ vars.database }}",
+                  "query": "SigninLogs | where TimeGenerated > ago({{ vars.hours }}h) and IPAddress == '{{ vars.address }}' | summarize Hits=count(), FirstSeen=min(TimeGenerated), LastSeen=max(TimeGenerated), Entities=make_set(UserPrincipalName, 20)"
+                },
+                "mock_result": "{\n  \"data\": {\n    \"primary\": {\n      \"records\": [\n        {\n          \"Hits\": 3,\n          \"FirstSeen\": \"2026-01-01T00:00:00Z\",\n          \"LastSeen\": \"2026-01-01T00:04:00Z\",\n          \"Entities\": [\n            \"user@example.com\"\n          ]\n        }\n      ]\n    },\n    \"row_count\": 1\n  },\n  \"status\": \"success\",\n  \"message\": \"\",\n  \"operation\": \"execute_query\"\n}",
+                "version": "3.1.6",
+                "name": "Microsoft Azure Data Explorer v2",
+                "operationTitle": "Execute KQL Query",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "770",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "e7d64275-e99b-5299-8c38-e5755916af12"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Hunt Traffic",
+              "description": null,
+              "arguments": {
+                "connector": "microsoft-adx-v2",
+                "operation": "execute_query",
+                "config": "",
+                "params": {
+                  "database": "{{ vars.database }}",
+                  "query": "NetworkTraffic | where TimeGenerated > ago({{ vars.hours }}h) and (DestinationIP == '{{ vars.address }}' or SourceIP == '{{ vars.address }}') | summarize Hits=count(), FirstSeen=min(TimeGenerated), LastSeen=max(TimeGenerated), Entities=make_set(DeviceName, 20)"
+                },
+                "mock_result": "{\n  \"data\": {\n    \"primary\": {\n      \"records\": [\n        {\n          \"Hits\": 5,\n          \"FirstSeen\": \"2026-01-01T00:00:00Z\",\n          \"LastSeen\": \"2026-01-01T00:09:00Z\",\n          \"Entities\": [\n            \"host-01.example.com\"\n          ]\n        }\n      ]\n    },\n    \"row_count\": 1\n  },\n  \"status\": \"success\",\n  \"message\": \"\",\n  \"operation\": \"execute_query\"\n}",
+                "version": "3.1.6",
+                "name": "Microsoft Azure Data Explorer v2",
+                "operationTitle": "Execute KQL Query",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "900",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "84d5cd67-70fc-569d-97d2-f6794e7d5dd4"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Collect Hits",
+              "description": null,
+              "arguments": {
+                "hits": "{% set out = [] %}{% for table, step in [('SigninLogs', vars.steps.Hunt_Signins), ('NetworkTraffic', vars.steps.Hunt_Traffic)] %}{% set r = step.data.primary.records[0] %}{% if r.Hits > 0 %}{% set names = r.Entities if r.Entities is not string else (r.Entities | from_json) %}{% set _ = out.append({'table': table, 'hits': r.Hits, 'first': r.FirstSeen, 'last': r.LastSeen, 'who': names | join('; ')}) %}{% endif %}{% endfor %}{{ out }}"
+              },
+              "status": null,
+              "top": "1030",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "0f892f5f-1049-5c41-95d2-50f4535f815c"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Was It Seen",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "Seen in at least one table",
+                    "condition": "{{ vars.hits | length > 0 }}",
+                    "step_iri": "/api/3/workflow_steps/0cd61d3c-893b-50dd-b2ce-331dac0c0d16",
+                    "step_name": "Store Evidence"
+                  },
+                  {
+                    "option": "Else",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/3241d553-6d25-510a-ac95-0098f55e472e",
+                    "step_name": "Mark Not Seen"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "1160",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "7fc6d4ea-ec88-5cca-bb4b-d97877b6cbec"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Store Evidence",
+              "description": null,
+              "arguments": {
+                "connector": "microsoft-adx-v2",
+                "operation": "ingest_inline",
+                "config": "",
+                "params": {
+                  "database": "{{ vars.database }}",
+                  "table": "HuntEvidence",
+                  "data_format": "CSV",
+                  "data": "{% for h in vars.hits %}{{ arrow.utcnow().format('YYYY-MM-DDTHH:mm:ss') }}Z,{{ vars.hunt_id }},{{ vars.address }},{{ h.table }},{{ h.hits }},{{ h.first }},{{ h.last }},\"{{ h.who | replace('\"', '') }}\"{{ '\\n' }}{% endfor %}"
+                },
+                "mock_result": "{\n  \"data\": {\n    \"ingestion_status\": \"Succeeded\",\n    \"rows_ingested\": 2,\n    \"database\": \"soc\",\n    \"table\": \"HuntEvidence\",\n    \"raw\": [\n      {\n        \"ConsumedRecordsCount\": 2\n      }\n    ]\n  },\n  \"status\": \"success\",\n  \"message\": \"\",\n  \"operation\": \"ingest_inline\"\n}",
+                "version": "3.1.6",
+                "name": "Microsoft Azure Data Explorer v2",
+                "operationTitle": "Ingest Inline Data",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "1290",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "0cd61d3c-893b-50dd-b2ce-331dac0c0d16"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Read Back",
+              "description": null,
+              "arguments": {
+                "connector": "microsoft-adx-v2",
+                "operation": "execute_query",
+                "config": "",
+                "params": {
+                  "database": "{{ vars.database }}",
+                  "query": "HuntEvidence | where HuntId == '{{ vars.hunt_id }}' | project SourceTable, Hits, Entities | order by SourceTable asc"
+                },
+                "mock_result": "{\n  \"data\": {\n    \"primary\": {\n      \"records\": [\n        {\n          \"SourceTable\": \"NetworkTraffic\",\n          \"Hits\": 5,\n          \"Entities\": \"host-01.example.com\"\n        },\n        {\n          \"SourceTable\": \"SigninLogs\",\n          \"Hits\": 3,\n          \"Entities\": \"user@example.com\"\n        }\n      ]\n    },\n    \"row_count\": 2\n  },\n  \"status\": \"success\",\n  \"message\": \"\",\n  \"operation\": \"execute_query\"\n}",
+                "version": "3.1.6",
+                "name": "Microsoft Azure Data Explorer v2",
+                "operationTitle": "Execute KQL Query",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "1420",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "361c658a-20c4-553a-a801-03fa061f5635"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Is It Stored",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "Every row came back",
+                    "condition": "{{ vars.steps.Read_Back.data.row_count == vars.hits | length }}",
+                    "step_iri": "/api/3/workflow_steps/bf809f69-0c7b-5e66-bd63-62725243b84e",
+                    "step_name": "Mark Stored"
+                  },
+                  {
+                    "option": "Else",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/28428f5b-9fa1-51a7-8e11-5764d190e185",
+                    "step_name": "Mark Not Confirmed"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "1550",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "51a26788-ee1c-5b4c-bb12-fed79b77fd7f"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Mark Stored",
+              "description": null,
+              "arguments": {
+                "outcome": "stored",
+                "summary": "{{ vars.address }} was seen in the last {{ vars.hours }} hours. {% for r in vars.steps.Read_Back.data.primary.records %}{{ r.SourceTable }}: {{ r.Hits }} rows ({{ r.Entities }}). {% endfor %}Read back from HuntEvidence as {{ vars.hunt_id }}."
+              },
+              "status": null,
+              "top": "1680",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "bf809f69-0c7b-5e66-bd63-62725243b84e"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Mark Not Confirmed",
+              "description": null,
+              "arguments": {
+                "outcome": "not_confirmed",
+                "summary": "{{ vars.hits | length }} evidence rows were sent for {{ vars.address }}, but {{ vars.steps.Read_Back.data.row_count }} came back. Query HuntEvidence for {{ vars.hunt_id }} again in a minute."
+              },
+              "status": null,
+              "top": "1680",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "28428f5b-9fa1-51a7-8e11-5764d190e185"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Mark Not Seen",
+              "description": null,
+              "arguments": {
+                "outcome": "not_seen",
+                "summary": "{{ vars.address }} is not in SigninLogs or NetworkTraffic in the last {{ vars.hours }} hours. Nothing was stored."
+              },
+              "status": null,
+              "top": "1290",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "3241d553-6d25-510a-ac95-0098f55e472e"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Mark Tables Missing",
+              "description": null,
+              "arguments": {
+                "outcome": "tables_missing",
+                "summary": "The hunt did not run. Missing tables: {{ ['SigninLogs', 'NetworkTraffic', 'HuntEvidence'] | difference(vars.steps.List_Tables.data.tables) | join(', ') }}."
+              },
+              "status": null,
+              "top": "770",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "bf620472-086b-5d6d-aa98-ea3e03fe6e84"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "Mark Bad Input",
+              "description": null,
+              "arguments": {
+                "outcome": "bad_input",
+                "summary": "'{{ vars.address }}' is not an IP address. No query was sent."
+              },
+              "status": null,
+              "top": "510",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
+              "group": null,
+              "uuid": "cb490fb8-037e-548e-8a6b-0eaa7ca9aa5a"
+            },
+            {
+              "@type": "WorkflowStep",
+              "name": "End Hunt",
+              "description": null,
+              "arguments": {
+                "connector": "cyops_utilities",
+                "operation": "no_op",
+                "config": "",
+                "params": {},
+                "version": "3.7.3",
+                "name": "Utilities",
+                "operationTitle": "Utils: No Operation",
+                "step_variables": [],
+                "pickFromTenant": false
+              },
+              "status": null,
+              "top": "1810",
+              "left": "540",
+              "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
+              "group": null,
+              "uuid": "2d86f31d-5dc2-51b2-9baf-636affc1ea65"
+            }
+          ],
+          "routes": [
+            {
+              "@type": "WorkflowRoute",
+              "name": "Start -> Resolve Inputs",
+              "targetStep": "/api/3/workflow_steps/93c6d70f-7117-50a3-95b0-007d3627e600",
+              "sourceStep": "/api/3/workflow_steps/1ec4d565-9109-5b63-9534-358fa30bb6ce",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "a8b4410a-94d1-596d-8c51-1a3b16d320d5"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Resolve Inputs -> Is An Address",
+              "targetStep": "/api/3/workflow_steps/02cbe0aa-926f-566e-838e-88608a221bfe",
+              "sourceStep": "/api/3/workflow_steps/93c6d70f-7117-50a3-95b0-007d3627e600",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "97f425d4-4921-5a07-bf4a-2182a7e6ca91"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Is An Address -> List Tables",
+              "targetStep": "/api/3/workflow_steps/dd03d21a-75c6-5922-ae42-9a1049d98506",
+              "sourceStep": "/api/3/workflow_steps/02cbe0aa-926f-566e-838e-88608a221bfe",
+              "label": "An IP address",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "767a606a-5148-5069-867a-8bdbb7ee2cac"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Is An Address -> Mark Bad Input",
+              "targetStep": "/api/3/workflow_steps/cb490fb8-037e-548e-8a6b-0eaa7ca9aa5a",
+              "sourceStep": "/api/3/workflow_steps/02cbe0aa-926f-566e-838e-88608a221bfe",
+              "label": "Else",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "ba39e02d-6b30-545c-9f3a-f4862a801605"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "List Tables -> Tables Ready",
+              "targetStep": "/api/3/workflow_steps/1f9f9336-731f-52a8-b942-91b3908aec88",
+              "sourceStep": "/api/3/workflow_steps/dd03d21a-75c6-5922-ae42-9a1049d98506",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "18b32aa9-af79-51e3-b3cf-dc38b8d55c5a"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Tables Ready -> Hunt Signins",
+              "targetStep": "/api/3/workflow_steps/e7d64275-e99b-5299-8c38-e5755916af12",
+              "sourceStep": "/api/3/workflow_steps/1f9f9336-731f-52a8-b942-91b3908aec88",
+              "label": "All three tables are there",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "7aa654e2-3d2d-5a0e-8eab-b1f437d55fd8"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Tables Ready -> Mark Tables Missing",
+              "targetStep": "/api/3/workflow_steps/bf620472-086b-5d6d-aa98-ea3e03fe6e84",
+              "sourceStep": "/api/3/workflow_steps/1f9f9336-731f-52a8-b942-91b3908aec88",
+              "label": "Else",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "f70c00e1-1259-5dad-86d6-83a72bdfc68a"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Hunt Signins -> Hunt Traffic",
+              "targetStep": "/api/3/workflow_steps/84d5cd67-70fc-569d-97d2-f6794e7d5dd4",
+              "sourceStep": "/api/3/workflow_steps/e7d64275-e99b-5299-8c38-e5755916af12",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "a6373eb5-0eea-5461-915b-baf24dbfd593"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Hunt Traffic -> Collect Hits",
+              "targetStep": "/api/3/workflow_steps/0f892f5f-1049-5c41-95d2-50f4535f815c",
+              "sourceStep": "/api/3/workflow_steps/84d5cd67-70fc-569d-97d2-f6794e7d5dd4",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "4fce1f4a-4458-5e33-aee4-0ee288f26354"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Collect Hits -> Was It Seen",
+              "targetStep": "/api/3/workflow_steps/7fc6d4ea-ec88-5cca-bb4b-d97877b6cbec",
+              "sourceStep": "/api/3/workflow_steps/0f892f5f-1049-5c41-95d2-50f4535f815c",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "5c529ec0-dcde-59b8-b50f-ff6a27740ff4"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Was It Seen -> Store Evidence",
+              "targetStep": "/api/3/workflow_steps/0cd61d3c-893b-50dd-b2ce-331dac0c0d16",
+              "sourceStep": "/api/3/workflow_steps/7fc6d4ea-ec88-5cca-bb4b-d97877b6cbec",
+              "label": "Seen in at least one table",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "b40a5b08-cf24-583d-af69-352a6d1211c7"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Was It Seen -> Mark Not Seen",
+              "targetStep": "/api/3/workflow_steps/3241d553-6d25-510a-ac95-0098f55e472e",
+              "sourceStep": "/api/3/workflow_steps/7fc6d4ea-ec88-5cca-bb4b-d97877b6cbec",
+              "label": "Else",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "fbdd2657-4fa2-57fc-9d2e-451770dc14a6"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Store Evidence -> Read Back",
+              "targetStep": "/api/3/workflow_steps/361c658a-20c4-553a-a801-03fa061f5635",
+              "sourceStep": "/api/3/workflow_steps/0cd61d3c-893b-50dd-b2ce-331dac0c0d16",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "2848da4e-679d-57d2-8f78-07ce7dc62fe0"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Read Back -> Is It Stored",
+              "targetStep": "/api/3/workflow_steps/51a26788-ee1c-5b4c-bb12-fed79b77fd7f",
+              "sourceStep": "/api/3/workflow_steps/361c658a-20c4-553a-a801-03fa061f5635",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "35e5ac68-3a8b-5ec8-8022-92ad5e8d14f5"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Is It Stored -> Mark Stored",
+              "targetStep": "/api/3/workflow_steps/bf809f69-0c7b-5e66-bd63-62725243b84e",
+              "sourceStep": "/api/3/workflow_steps/51a26788-ee1c-5b4c-bb12-fed79b77fd7f",
+              "label": "Every row came back",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "6a461347-6751-5125-9662-ca6b7ebdc9b2"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Is It Stored -> Mark Not Confirmed",
+              "targetStep": "/api/3/workflow_steps/28428f5b-9fa1-51a7-8e11-5764d190e185",
+              "sourceStep": "/api/3/workflow_steps/51a26788-ee1c-5b4c-bb12-fed79b77fd7f",
+              "label": "Else",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "a682495b-2582-5a30-96b0-1121f5b9d350"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Mark Stored -> End Hunt",
+              "targetStep": "/api/3/workflow_steps/2d86f31d-5dc2-51b2-9baf-636affc1ea65",
+              "sourceStep": "/api/3/workflow_steps/bf809f69-0c7b-5e66-bd63-62725243b84e",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "39c9c23f-0c43-54ff-ae30-b1c0223e02de"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Mark Not Confirmed -> End Hunt",
+              "targetStep": "/api/3/workflow_steps/2d86f31d-5dc2-51b2-9baf-636affc1ea65",
+              "sourceStep": "/api/3/workflow_steps/28428f5b-9fa1-51a7-8e11-5764d190e185",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "fb3b6966-9177-50c5-b43f-9f0845c3b7b2"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Mark Not Seen -> End Hunt",
+              "targetStep": "/api/3/workflow_steps/2d86f31d-5dc2-51b2-9baf-636affc1ea65",
+              "sourceStep": "/api/3/workflow_steps/3241d553-6d25-510a-ac95-0098f55e472e",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "f3533404-b65d-562b-b22e-6058155f4f92"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Mark Tables Missing -> End Hunt",
+              "targetStep": "/api/3/workflow_steps/2d86f31d-5dc2-51b2-9baf-636affc1ea65",
+              "sourceStep": "/api/3/workflow_steps/bf620472-086b-5d6d-aa98-ea3e03fe6e84",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "df03b485-649e-52e1-a783-09ab8bd732a7"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "Mark Bad Input -> End Hunt",
+              "targetStep": "/api/3/workflow_steps/2d86f31d-5dc2-51b2-9baf-636affc1ea65",
+              "sourceStep": "/api/3/workflow_steps/cb490fb8-037e-548e-8a6b-0eaa7ca9aa5a",
+              "label": null,
+              "isExecuted": false,
+              "group": null,
+              "uuid": "1ba33eca-c707-5818-a42f-877cb0491b8b"
+            }
+          ],
+          "groups": [],
+          "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
+          "playbookOrigin": null,
+          "isEditable": true,
+          "uuid": "d9d21934-a70c-5cb5-90fa-8e011b216b77",
           "owners": [],
           "isPrivate": false
         },
@@ -721,10 +1400,10 @@
           "remoteExecutableFlag": 0,
           "parameters": [],
           "synchronous": false,
-          "lastModifyDate": 1796687181,
-          "collection": "/api/3/workflow_collections/72465477-ba4c-5ed7-b227-4020f6f4c9dd",
+          "lastModifyDate": 1798165848,
+          "collection": "/api/3/workflow_collections/c10aa835-60fd-519a-aa7c-48a6f0e26c77",
           "versions": [],
-          "triggerStep": "/api/3/workflow_steps/3a0d3ddd-a3b6-5510-8dde-70905bd66958",
+          "triggerStep": "/api/3/workflow_steps/eae61346-8b6b-5c62-83a6-76ab366b2718",
           "steps": [
             {
               "@type": "WorkflowStep",
@@ -767,7 +1446,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/f414d039-bb0d-4e59-9c39-a8f1e880b18a",
               "group": null,
-              "uuid": "3a0d3ddd-a3b6-5510-8dde-70905bd66958"
+              "uuid": "eae61346-8b6b-5c62-83a6-76ab366b2718"
             },
             {
               "@type": "WorkflowStep",
@@ -788,7 +1467,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
               "group": null,
-              "uuid": "fdb14106-bc3e-593e-b385-b6b20f07a4f9"
+              "uuid": "ecc1333d-e007-53f2-90d0-329a771b5ae4"
             },
             {
               "@type": "WorkflowStep",
@@ -802,7 +1481,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
               "group": null,
-              "uuid": "8109c5ee-d357-5cae-8321-2819ed75c006"
+              "uuid": "813980ea-a36b-594f-80ec-8db1d8d9c76d"
             },
             {
               "@type": "WorkflowStep",
@@ -813,7 +1492,7 @@
                 "operation": "no_op",
                 "config": "",
                 "params": {},
-                "version": "3.7.2",
+                "version": "3.7.3",
                 "name": "Utilities",
                 "operationTitle": "Utils: No Operation",
                 "step_variables": [],
@@ -824,46 +1503,46 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
               "group": null,
-              "uuid": "fc6eb672-680a-5eee-bb70-c60e9d614a39"
+              "uuid": "51603bd3-cd66-5fd9-bf76-f8da764e07f6"
             }
           ],
           "routes": [
             {
               "@type": "WorkflowRoute",
               "name": "Start -> Run Operation",
-              "targetStep": "/api/3/workflow_steps/fdb14106-bc3e-593e-b385-b6b20f07a4f9",
-              "sourceStep": "/api/3/workflow_steps/3a0d3ddd-a3b6-5510-8dde-70905bd66958",
+              "targetStep": "/api/3/workflow_steps/ecc1333d-e007-53f2-90d0-329a771b5ae4",
+              "sourceStep": "/api/3/workflow_steps/eae61346-8b6b-5c62-83a6-76ab366b2718",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "97b05385-5cb9-5b4f-8499-af7090bb4210"
+              "uuid": "6a8b325a-5373-52c7-b6df-5a811d22dff0"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Run Operation -> Summarise",
-              "targetStep": "/api/3/workflow_steps/8109c5ee-d357-5cae-8321-2819ed75c006",
-              "sourceStep": "/api/3/workflow_steps/fdb14106-bc3e-593e-b385-b6b20f07a4f9",
+              "targetStep": "/api/3/workflow_steps/813980ea-a36b-594f-80ec-8db1d8d9c76d",
+              "sourceStep": "/api/3/workflow_steps/ecc1333d-e007-53f2-90d0-329a771b5ae4",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "f513ed5a-8717-5f2c-9002-b0201eec7bb1"
+              "uuid": "07d841e2-4e3a-5755-99df-04e583ffeb8a"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Summarise -> End",
-              "targetStep": "/api/3/workflow_steps/fc6eb672-680a-5eee-bb70-c60e9d614a39",
-              "sourceStep": "/api/3/workflow_steps/8109c5ee-d357-5cae-8321-2819ed75c006",
+              "targetStep": "/api/3/workflow_steps/51603bd3-cd66-5fd9-bf76-f8da764e07f6",
+              "sourceStep": "/api/3/workflow_steps/813980ea-a36b-594f-80ec-8db1d8d9c76d",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "d980eb89-7d3c-5b1f-b62a-087e0a931999"
+              "uuid": "b62ea69f-479e-57fa-bb45-9362d3131860"
             }
           ],
           "groups": [],
           "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
           "playbookOrigin": null,
           "isEditable": true,
-          "uuid": "a848bd51-709b-5d29-a322-628a03db2204",
+          "uuid": "fa675bc7-0491-5449-9aaa-5421a39740d0",
           "owners": [],
           "isPrivate": false
         },
@@ -884,10 +1563,10 @@
             "request_properties"
           ],
           "synchronous": false,
-          "lastModifyDate": 1796687181,
-          "collection": "/api/3/workflow_collections/72465477-ba4c-5ed7-b227-4020f6f4c9dd",
+          "lastModifyDate": 1798165848,
+          "collection": "/api/3/workflow_collections/c10aa835-60fd-519a-aa7c-48a6f0e26c77",
           "versions": [],
-          "triggerStep": "/api/3/workflow_steps/76641582-ab77-572c-a54b-1bee42745589",
+          "triggerStep": "/api/3/workflow_steps/2add17fd-2691-5234-b179-d79c902ed328",
           "steps": [
             {
               "@type": "WorkflowStep",
@@ -956,7 +1635,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/f414d039-bb0d-4e59-9c39-a8f1e880b18a",
               "group": null,
-              "uuid": "76641582-ab77-572c-a54b-1bee42745589"
+              "uuid": "2add17fd-2691-5234-b179-d79c902ed328"
             },
             {
               "@type": "WorkflowStep",
@@ -982,7 +1661,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
               "group": null,
-              "uuid": "b93755fc-7e68-5372-ba69-1aad9b64b979"
+              "uuid": "c4f05e63-d6bf-51ea-a9c5-f917322fb78f"
             },
             {
               "@type": "WorkflowStep",
@@ -996,7 +1675,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
               "group": null,
-              "uuid": "61fa1d46-9bf7-5b32-9923-933a9980d5e1"
+              "uuid": "41fe1a99-a658-5dab-9338-8433fa388882"
             },
             {
               "@type": "WorkflowStep",
@@ -1007,7 +1686,7 @@
                 "operation": "no_op",
                 "config": "",
                 "params": {},
-                "version": "3.7.2",
+                "version": "3.7.3",
                 "name": "Utilities",
                 "operationTitle": "Utils: No Operation",
                 "step_variables": [],
@@ -1018,46 +1697,46 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
               "group": null,
-              "uuid": "be5d330b-73ca-5818-b712-8afe5bd4932d"
+              "uuid": "d2adad00-bba2-5bea-aa9d-2877efcb2530"
             }
           ],
           "routes": [
             {
               "@type": "WorkflowRoute",
               "name": "Start -> Run Operation",
-              "targetStep": "/api/3/workflow_steps/b93755fc-7e68-5372-ba69-1aad9b64b979",
-              "sourceStep": "/api/3/workflow_steps/76641582-ab77-572c-a54b-1bee42745589",
+              "targetStep": "/api/3/workflow_steps/c4f05e63-d6bf-51ea-a9c5-f917322fb78f",
+              "sourceStep": "/api/3/workflow_steps/2add17fd-2691-5234-b179-d79c902ed328",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "029039c2-a9c2-5645-8607-bd0bdbb6867e"
+              "uuid": "d89166ef-fb18-58a2-ba09-a4b3324e2ffe"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Run Operation -> Summarise",
-              "targetStep": "/api/3/workflow_steps/61fa1d46-9bf7-5b32-9923-933a9980d5e1",
-              "sourceStep": "/api/3/workflow_steps/b93755fc-7e68-5372-ba69-1aad9b64b979",
+              "targetStep": "/api/3/workflow_steps/41fe1a99-a658-5dab-9338-8433fa388882",
+              "sourceStep": "/api/3/workflow_steps/c4f05e63-d6bf-51ea-a9c5-f917322fb78f",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "37696435-fd31-5af1-990c-138dee578895"
+              "uuid": "81523459-b66b-5d9f-a612-ed6d20c8f74a"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Summarise -> End",
-              "targetStep": "/api/3/workflow_steps/be5d330b-73ca-5818-b712-8afe5bd4932d",
-              "sourceStep": "/api/3/workflow_steps/61fa1d46-9bf7-5b32-9923-933a9980d5e1",
+              "targetStep": "/api/3/workflow_steps/d2adad00-bba2-5bea-aa9d-2877efcb2530",
+              "sourceStep": "/api/3/workflow_steps/41fe1a99-a658-5dab-9338-8433fa388882",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "67ef5a88-dfef-5a90-bc4d-1dec19a0ed5e"
+              "uuid": "efde95e6-47fa-518e-9472-495644ff6d34"
             }
           ],
           "groups": [],
           "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
           "playbookOrigin": null,
           "isEditable": true,
-          "uuid": "17b22588-c9f9-58c3-af5d-e57fb772a6c8",
+          "uuid": "89359fa4-1f12-5659-9e5e-b97588ef7119",
           "owners": [],
           "isPrivate": false
         },
@@ -1080,10 +1759,10 @@
             "mapping_name"
           ],
           "synchronous": false,
-          "lastModifyDate": 1796687181,
-          "collection": "/api/3/workflow_collections/72465477-ba4c-5ed7-b227-4020f6f4c9dd",
+          "lastModifyDate": 1798165848,
+          "collection": "/api/3/workflow_collections/c10aa835-60fd-519a-aa7c-48a6f0e26c77",
           "versions": [],
-          "triggerStep": "/api/3/workflow_steps/d482cf9c-6c58-5ff5-95b1-81c876a6c6b4",
+          "triggerStep": "/api/3/workflow_steps/a7469739-24ed-5b9a-a1c4-c172833bf896",
           "steps": [
             {
               "@type": "WorkflowStep",
@@ -1168,7 +1847,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/f414d039-bb0d-4e59-9c39-a8f1e880b18a",
               "group": null,
-              "uuid": "d482cf9c-6c58-5ff5-95b1-81c876a6c6b4"
+              "uuid": "a7469739-24ed-5b9a-a1c4-c172833bf896"
             },
             {
               "@type": "WorkflowStep",
@@ -1196,7 +1875,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
               "group": null,
-              "uuid": "060b66e2-c744-570b-8127-cf2e4f803ec8"
+              "uuid": "ff694d73-ec81-579b-8124-b8cc587293ca"
             },
             {
               "@type": "WorkflowStep",
@@ -1210,7 +1889,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
               "group": null,
-              "uuid": "df95ef52-2f68-5924-8d50-180649ce5052"
+              "uuid": "41c393d8-7604-56a8-bb24-ebd57d4bc79a"
             },
             {
               "@type": "WorkflowStep",
@@ -1221,7 +1900,7 @@
                 "operation": "no_op",
                 "config": "",
                 "params": {},
-                "version": "3.7.2",
+                "version": "3.7.3",
                 "name": "Utilities",
                 "operationTitle": "Utils: No Operation",
                 "step_variables": [],
@@ -1232,46 +1911,46 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
               "group": null,
-              "uuid": "6f59a42a-ac75-55d3-b478-927d12501766"
+              "uuid": "be5d308a-3609-53a1-8a0b-ceb3a9325005"
             }
           ],
           "routes": [
             {
               "@type": "WorkflowRoute",
               "name": "Start -> Run Operation",
-              "targetStep": "/api/3/workflow_steps/060b66e2-c744-570b-8127-cf2e4f803ec8",
-              "sourceStep": "/api/3/workflow_steps/d482cf9c-6c58-5ff5-95b1-81c876a6c6b4",
+              "targetStep": "/api/3/workflow_steps/ff694d73-ec81-579b-8124-b8cc587293ca",
+              "sourceStep": "/api/3/workflow_steps/a7469739-24ed-5b9a-a1c4-c172833bf896",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "a4fd9a70-5b8b-54e9-ae42-fd931d6af010"
+              "uuid": "99db4714-b67e-565a-8000-d3ccac7d0ab2"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Run Operation -> Summarise",
-              "targetStep": "/api/3/workflow_steps/df95ef52-2f68-5924-8d50-180649ce5052",
-              "sourceStep": "/api/3/workflow_steps/060b66e2-c744-570b-8127-cf2e4f803ec8",
+              "targetStep": "/api/3/workflow_steps/41c393d8-7604-56a8-bb24-ebd57d4bc79a",
+              "sourceStep": "/api/3/workflow_steps/ff694d73-ec81-579b-8124-b8cc587293ca",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "2266790e-06fb-546f-81ca-7fa07976addb"
+              "uuid": "dfb4ba71-d620-5671-a260-3abfb39fcb55"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Summarise -> End",
-              "targetStep": "/api/3/workflow_steps/6f59a42a-ac75-55d3-b478-927d12501766",
-              "sourceStep": "/api/3/workflow_steps/df95ef52-2f68-5924-8d50-180649ce5052",
+              "targetStep": "/api/3/workflow_steps/be5d308a-3609-53a1-8a0b-ceb3a9325005",
+              "sourceStep": "/api/3/workflow_steps/41c393d8-7604-56a8-bb24-ebd57d4bc79a",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "a6e0cda8-077d-5dfc-995a-7a721b95e1e2"
+              "uuid": "c426c7a1-5def-583c-afd6-610e21bea424"
             }
           ],
           "groups": [],
           "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
           "playbookOrigin": null,
           "isEditable": true,
-          "uuid": "d6721430-4586-5d32-afb7-28e818ed167a",
+          "uuid": "8248553e-9e96-565d-ba57-e8d24d5de22c",
           "owners": [],
           "isPrivate": false
         },
@@ -1288,10 +1967,10 @@
           "remoteExecutableFlag": 0,
           "parameters": [],
           "synchronous": false,
-          "lastModifyDate": 1796687181,
-          "collection": "/api/3/workflow_collections/72465477-ba4c-5ed7-b227-4020f6f4c9dd",
+          "lastModifyDate": 1798165848,
+          "collection": "/api/3/workflow_collections/c10aa835-60fd-519a-aa7c-48a6f0e26c77",
           "versions": [],
-          "triggerStep": "/api/3/workflow_steps/99f86850-8a12-58aa-9fd5-522387658e23",
+          "triggerStep": "/api/3/workflow_steps/f8091d69-e505-5e00-a4b2-865fb43ba496",
           "steps": [
             {
               "@type": "WorkflowStep",
@@ -1334,7 +2013,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/f414d039-bb0d-4e59-9c39-a8f1e880b18a",
               "group": null,
-              "uuid": "99f86850-8a12-58aa-9fd5-522387658e23"
+              "uuid": "f8091d69-e505-5e00-a4b2-865fb43ba496"
             },
             {
               "@type": "WorkflowStep",
@@ -1355,7 +2034,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
               "group": null,
-              "uuid": "539603af-4801-5dee-b2a5-160f1c984aa0"
+              "uuid": "92d2d0ea-e7b6-5704-bb97-f709f6af2c87"
             },
             {
               "@type": "WorkflowStep",
@@ -1369,7 +2048,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
               "group": null,
-              "uuid": "17f99020-2bd6-5ba8-9bf7-e89906559c65"
+              "uuid": "acfbb99c-6652-5fe3-8457-e384ca9176e3"
             },
             {
               "@type": "WorkflowStep",
@@ -1380,7 +2059,7 @@
                 "operation": "no_op",
                 "config": "",
                 "params": {},
-                "version": "3.7.2",
+                "version": "3.7.3",
                 "name": "Utilities",
                 "operationTitle": "Utils: No Operation",
                 "step_variables": [],
@@ -1391,46 +2070,46 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
               "group": null,
-              "uuid": "2e5a1e9b-13da-58c1-9554-946ea53092e1"
+              "uuid": "87a43353-bdcb-5e45-803e-3320c043df14"
             }
           ],
           "routes": [
             {
               "@type": "WorkflowRoute",
               "name": "Start -> Run Operation",
-              "targetStep": "/api/3/workflow_steps/539603af-4801-5dee-b2a5-160f1c984aa0",
-              "sourceStep": "/api/3/workflow_steps/99f86850-8a12-58aa-9fd5-522387658e23",
+              "targetStep": "/api/3/workflow_steps/92d2d0ea-e7b6-5704-bb97-f709f6af2c87",
+              "sourceStep": "/api/3/workflow_steps/f8091d69-e505-5e00-a4b2-865fb43ba496",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "2856b73f-e5fa-5814-8084-ff6592e42b00"
+              "uuid": "7734b3e0-8bec-5c43-ad89-a73f59b783bb"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Run Operation -> Summarise",
-              "targetStep": "/api/3/workflow_steps/17f99020-2bd6-5ba8-9bf7-e89906559c65",
-              "sourceStep": "/api/3/workflow_steps/539603af-4801-5dee-b2a5-160f1c984aa0",
+              "targetStep": "/api/3/workflow_steps/acfbb99c-6652-5fe3-8457-e384ca9176e3",
+              "sourceStep": "/api/3/workflow_steps/92d2d0ea-e7b6-5704-bb97-f709f6af2c87",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "8d1c2152-c4dd-5a21-955e-75aa1e26f28b"
+              "uuid": "693d2487-5046-5251-9bc1-a0e16b2c9ae7"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Summarise -> End",
-              "targetStep": "/api/3/workflow_steps/2e5a1e9b-13da-58c1-9554-946ea53092e1",
-              "sourceStep": "/api/3/workflow_steps/17f99020-2bd6-5ba8-9bf7-e89906559c65",
+              "targetStep": "/api/3/workflow_steps/87a43353-bdcb-5e45-803e-3320c043df14",
+              "sourceStep": "/api/3/workflow_steps/acfbb99c-6652-5fe3-8457-e384ca9176e3",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "8d351ab2-6cc0-5770-9ef8-73bc568ef71f"
+              "uuid": "fd8d7817-783b-5cf8-abb4-685890ddbf1f"
             }
           ],
           "groups": [],
           "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
           "playbookOrigin": null,
           "isEditable": true,
-          "uuid": "87eb91f4-6fbc-5122-9da7-4c47e89edbc1",
+          "uuid": "930fb0c0-7cf3-5b94-8a74-fe9608b8ec4d",
           "owners": [],
           "isPrivate": false
         },
@@ -1453,10 +2132,10 @@
             "extra_headers"
           ],
           "synchronous": false,
-          "lastModifyDate": 1796687181,
-          "collection": "/api/3/workflow_collections/72465477-ba4c-5ed7-b227-4020f6f4c9dd",
+          "lastModifyDate": 1798165848,
+          "collection": "/api/3/workflow_collections/c10aa835-60fd-519a-aa7c-48a6f0e26c77",
           "versions": [],
-          "triggerStep": "/api/3/workflow_steps/fd62806c-2f23-5805-a1fd-b2850c767590",
+          "triggerStep": "/api/3/workflow_steps/8cfd72a9-37e0-5c74-afe6-591aa17b84c3",
           "steps": [
             {
               "@type": "WorkflowStep",
@@ -1541,7 +2220,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/f414d039-bb0d-4e59-9c39-a8f1e880b18a",
               "group": null,
-              "uuid": "fd62806c-2f23-5805-a1fd-b2850c767590"
+              "uuid": "8cfd72a9-37e0-5c74-afe6-591aa17b84c3"
             },
             {
               "@type": "WorkflowStep",
@@ -1569,7 +2248,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
               "group": null,
-              "uuid": "c8c60d79-2032-5413-8f8a-1754171c35e7"
+              "uuid": "e9d2533c-7007-5cae-bb40-124d93319fe4"
             },
             {
               "@type": "WorkflowStep",
@@ -1583,7 +2262,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
               "group": null,
-              "uuid": "5843f4d1-bfed-58ef-b3b6-329652ef1cea"
+              "uuid": "02c4e042-0fb5-5a95-8ab5-87d83d41cdba"
             },
             {
               "@type": "WorkflowStep",
@@ -1594,7 +2273,7 @@
                 "operation": "no_op",
                 "config": "",
                 "params": {},
-                "version": "3.7.2",
+                "version": "3.7.3",
                 "name": "Utilities",
                 "operationTitle": "Utils: No Operation",
                 "step_variables": [],
@@ -1605,46 +2284,46 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
               "group": null,
-              "uuid": "66a6bf7d-3439-5139-a953-2158c1b4bcba"
+              "uuid": "94c178f8-f2cc-540f-a2ec-792ea4fbbccd"
             }
           ],
           "routes": [
             {
               "@type": "WorkflowRoute",
               "name": "Start -> Run Operation",
-              "targetStep": "/api/3/workflow_steps/c8c60d79-2032-5413-8f8a-1754171c35e7",
-              "sourceStep": "/api/3/workflow_steps/fd62806c-2f23-5805-a1fd-b2850c767590",
+              "targetStep": "/api/3/workflow_steps/e9d2533c-7007-5cae-bb40-124d93319fe4",
+              "sourceStep": "/api/3/workflow_steps/8cfd72a9-37e0-5c74-afe6-591aa17b84c3",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "34887942-f5de-5934-aa7f-a0c45781add8"
+              "uuid": "310f0dbb-fade-5a3c-b8a3-52aebf712250"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Run Operation -> Summarise",
-              "targetStep": "/api/3/workflow_steps/5843f4d1-bfed-58ef-b3b6-329652ef1cea",
-              "sourceStep": "/api/3/workflow_steps/c8c60d79-2032-5413-8f8a-1754171c35e7",
+              "targetStep": "/api/3/workflow_steps/02c4e042-0fb5-5a95-8ab5-87d83d41cdba",
+              "sourceStep": "/api/3/workflow_steps/e9d2533c-7007-5cae-bb40-124d93319fe4",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "01a8fb59-455f-5d47-b1ce-47dda486bc02"
+              "uuid": "195ddc15-c449-5603-8f98-9abcbd690a68"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Summarise -> End",
-              "targetStep": "/api/3/workflow_steps/66a6bf7d-3439-5139-a953-2158c1b4bcba",
-              "sourceStep": "/api/3/workflow_steps/5843f4d1-bfed-58ef-b3b6-329652ef1cea",
+              "targetStep": "/api/3/workflow_steps/94c178f8-f2cc-540f-a2ec-792ea4fbbccd",
+              "sourceStep": "/api/3/workflow_steps/02c4e042-0fb5-5a95-8ab5-87d83d41cdba",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "54a84351-84d0-536f-9cbb-c0500184aef7"
+              "uuid": "0c3bb165-df1e-546e-9952-3eb0badd3e93"
             }
           ],
           "groups": [],
           "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
           "playbookOrigin": null,
           "isEditable": true,
-          "uuid": "b834588b-beaf-5fac-a26b-cf40d2047fd0",
+          "uuid": "fad59250-1196-5ef8-8857-b68a1868b37a",
           "owners": [],
           "isPrivate": false
         }

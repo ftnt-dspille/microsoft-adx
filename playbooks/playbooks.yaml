@@ -235,6 +235,221 @@ playbooks:
       - name: End Triage
         type: end
 
+  - name: ADX Hunt an Address and Keep the Evidence
+    description: >-
+      Looks for one IP address in the sign-in and network tables, writes one evidence row for each table
+      that has it, and reads the rows back. Stops without writing when the input is not an IP address, a
+      table is missing, or the address was not seen.
+
+      Inputs: address, hours (how far back, default 24), database (empty uses the default database).
+      Outputs: outcome (stored, not_confirmed, not_seen, tables_missing, bad_input), hunt_id, summary.
+
+      Tables: SigninLogs (TimeGenerated, IPAddress, UserPrincipalName), NetworkTraffic (TimeGenerated,
+      SourceIP, DestinationIP, DeviceName) and HuntEvidence, made once with
+      .create table HuntEvidence (TimeStored:datetime, HuntId:string, Indicator:string, SourceTable:string,
+      Hits:long, FirstSeen:datetime, LastSeen:datetime, Entities:string) and streaming ingestion on.
+      Change the two hunt steps when your tables have other names.
+      Permissions: Database Viewer to hunt, Database Ingestor to store.
+    is_active: true
+    debug: true
+    parameters: [address, hours, database]
+    steps:
+
+      - name: Start
+        type: start
+        module: incidents
+        requires_record: false
+        button_label: Run ADX Address Hunt
+        inputVariables:
+          - {name: address, type: string, label: IP Address}
+          - {name: hours, type: string, label: Hours to Look Back}
+          - {name: database, type: string, label: Database}
+        next: Resolve Inputs
+
+      - name: Resolve Inputs
+        type: set_variable
+        next: Is An Address
+        vars:
+          address: "{{ vars.input.params.address | default('', true) | trim }}"
+          hours: "{{ vars.input.params.hours | default('24', true) | int }}"
+          database: "{{ vars.input.params.database | default('', true) }}"
+          hunt_id: "hunt-{{ arrow.utcnow().int_timestamp }}"
+
+      - name: Is An Address
+        type: decision
+        conditions:
+          - display: An IP address
+            when: "{{ (vars.address | regex_search('^[0-9a-fA-F.:]+$')) is not none and (vars.address | ipaddr) is string }}"
+            next: List Tables
+        default: Mark Bad Input
+
+      - name: List Tables
+        type: connector
+        next: Tables Ready
+        connector: microsoft-adx-v2
+        operation: list_tables
+        config: ''
+        params:
+          database: "{{ vars.database }}"
+        mock_result:
+          data:
+            tables: [SigninLogs, NetworkTraffic, HuntEvidence]
+            count: 3
+          status: success
+          message: ''
+          operation: list_tables
+
+      - name: Tables Ready
+        type: decision
+        conditions:
+          - display: All three tables are there
+            when: "{{ ['SigninLogs', 'NetworkTraffic', 'HuntEvidence'] | difference(vars.steps.List_Tables.data.tables) | length == 0 }}"
+            next: Hunt Signins
+        default: Mark Tables Missing
+
+      - name: Hunt Signins
+        type: connector
+        next: Hunt Traffic
+        connector: microsoft-adx-v2
+        operation: execute_query
+        config: ''
+        params:
+          database: "{{ vars.database }}"
+          query: >-
+            SigninLogs | where TimeGenerated > ago({{ vars.hours }}h) and IPAddress == '{{ vars.address }}'
+            | summarize Hits=count(), FirstSeen=min(TimeGenerated), LastSeen=max(TimeGenerated), Entities=make_set(UserPrincipalName, 20)
+        mock_result:
+          data:
+            primary:
+              records: [{Hits: 3, FirstSeen: "2026-01-01T00:00:00Z", LastSeen: "2026-01-01T00:04:00Z", Entities: [user@example.com]}]
+            row_count: 1
+          status: success
+          message: ''
+          operation: execute_query
+
+      - name: Hunt Traffic
+        type: connector
+        next: Collect Hits
+        connector: microsoft-adx-v2
+        operation: execute_query
+        config: ''
+        params:
+          database: "{{ vars.database }}"
+          query: >-
+            NetworkTraffic | where TimeGenerated > ago({{ vars.hours }}h) and (DestinationIP == '{{ vars.address }}' or SourceIP == '{{ vars.address }}')
+            | summarize Hits=count(), FirstSeen=min(TimeGenerated), LastSeen=max(TimeGenerated), Entities=make_set(DeviceName, 20)
+        mock_result:
+          data:
+            primary:
+              records: [{Hits: 5, FirstSeen: "2026-01-01T00:00:00Z", LastSeen: "2026-01-01T00:09:00Z", Entities: [host-01.example.com]}]
+            row_count: 1
+          status: success
+          message: ''
+          operation: execute_query
+
+      - name: Collect Hits
+        type: set_variable
+        next: Was It Seen
+        vars:
+          hits: >-
+            {% set out = [] %}{% for table, step in [('SigninLogs', vars.steps.Hunt_Signins), ('NetworkTraffic', vars.steps.Hunt_Traffic)] %}{% set r = step.data.primary.records[0] %}{% if r.Hits > 0 %}{% set names = r.Entities if r.Entities is not string else (r.Entities | from_json) %}{% set _ = out.append({'table': table, 'hits': r.Hits, 'first': r.FirstSeen, 'last': r.LastSeen, 'who': names | join('; ')}) %}{% endif %}{% endfor %}{{ out }}
+
+      - name: Was It Seen
+        type: decision
+        conditions:
+          - display: Seen in at least one table
+            when: "{{ vars.hits | length > 0 }}"
+            next: Store Evidence
+        default: Mark Not Seen
+
+      - name: Store Evidence
+        type: connector
+        next: Read Back
+        connector: microsoft-adx-v2
+        operation: ingest_inline
+        config: ''
+        params:
+          database: "{{ vars.database }}"
+          table: HuntEvidence
+          data_format: CSV
+          data: "{% for h in vars.hits %}{{ arrow.utcnow().format('YYYY-MM-DDTHH:mm:ss') }}Z,{{ vars.hunt_id }},{{ vars.address }},{{ h.table }},{{ h.hits }},{{ h.first }},{{ h.last }},\"{{ h.who | replace('\"', '') }}\"{{ '\\n' }}{% endfor %}"
+        mock_result:
+          data:
+            ingestion_status: Succeeded
+            rows_ingested: 2
+            database: soc
+            table: HuntEvidence
+            raw: [{ConsumedRecordsCount: 2}]
+          status: success
+          message: ''
+          operation: ingest_inline
+
+      - name: Read Back
+        type: connector
+        next: Is It Stored
+        connector: microsoft-adx-v2
+        operation: execute_query
+        config: ''
+        params:
+          database: "{{ vars.database }}"
+          query: "HuntEvidence | where HuntId == '{{ vars.hunt_id }}' | project SourceTable, Hits, Entities | order by SourceTable asc"
+        mock_result:
+          data:
+            primary:
+              records:
+                - {SourceTable: NetworkTraffic, Hits: 5, Entities: host-01.example.com}
+                - {SourceTable: SigninLogs, Hits: 3, Entities: user@example.com}
+            row_count: 2
+          status: success
+          message: ''
+          operation: execute_query
+
+      - name: Is It Stored
+        type: decision
+        conditions:
+          - display: Every row came back
+            when: "{{ vars.steps.Read_Back.data.row_count == vars.hits | length }}"
+            next: Mark Stored
+        default: Mark Not Confirmed
+
+      - name: Mark Stored
+        type: set_variable
+        next: End Hunt
+        vars:
+          outcome: stored
+          summary: "{{ vars.address }} was seen in the last {{ vars.hours }} hours. {% for r in vars.steps.Read_Back.data.primary.records %}{{ r.SourceTable }}: {{ r.Hits }} rows ({{ r.Entities }}). {% endfor %}Read back from HuntEvidence as {{ vars.hunt_id }}."
+
+      - name: Mark Not Confirmed
+        type: set_variable
+        next: End Hunt
+        vars:
+          outcome: not_confirmed
+          summary: "{{ vars.hits | length }} evidence rows were sent for {{ vars.address }}, but {{ vars.steps.Read_Back.data.row_count }} came back. Query HuntEvidence for {{ vars.hunt_id }} again in a minute."
+
+      - name: Mark Not Seen
+        type: set_variable
+        next: End Hunt
+        vars:
+          outcome: not_seen
+          summary: "{{ vars.address }} is not in SigninLogs or NetworkTraffic in the last {{ vars.hours }} hours. Nothing was stored."
+
+      - name: Mark Tables Missing
+        type: set_variable
+        next: End Hunt
+        vars:
+          outcome: tables_missing
+          summary: "The hunt did not run. Missing tables: {{ ['SigninLogs', 'NetworkTraffic', 'HuntEvidence'] | difference(vars.steps.List_Tables.data.tables) | join(', ') }}."
+
+      - name: Mark Bad Input
+        type: set_variable
+        next: End Hunt
+        vars:
+          outcome: bad_input
+          summary: "'{{ vars.address }}' is not an IP address. No query was sent."
+
+      - name: End Hunt
+        type: end
+
   - name: "Microsoft Azure Data Explorer v2: Health Check"
     description: >-
       Runs the Health Check operation of the Microsoft Azure Data Explorer v2 connector and returns a readable

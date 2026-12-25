@@ -117,6 +117,17 @@ az kusto cluster stop -g <resource-group> -n <cluster-name>
 az kusto cluster start -g <resource-group> -n <cluster-name>   # before the next run
 ```
 
+## Use-case playbooks
+
+| Playbook | What it does | Stops when | Database role |
+|---|---|---|---|
+| ADX Hunt an Address and Keep the Evidence | Looks for an IP address in the sign-in and network tables, stores one evidence row for each table that has it, reads the rows back | the input is no address, a table is missing, or nothing was seen | Viewer to hunt, Ingestor to store |
+| ADX Table Health Check | Checks that a table exists and has its time column | | Viewer |
+| ADX Query Triage | Runs a query and branches on whether it found rows | | Viewer |
+
+The hunt expects the tables `SigninLogs`, `NetworkTraffic` and `HuntEvidence`; the playbook's description has the columns and the
+command that creates the evidence table. It ran on a FortiSOAR box against a stateful mock cluster, not against a real one.
+
 ## Tests
 
 ```
