@@ -1,5 +1,10 @@
 # Release notes
 
+## 3.1.7
+
+- New playbook "ADX Hunt an Address and Keep the Evidence": looks for an IP address in the sign-in and network tables, stores one evidence row for each table that has it, and reads the rows back.
+- Not proven live: the new playbook ran on a FortiSOAR box against a mock cluster, not against a real one.
+
 ## 3.1.6
 
 - Optional base-URL override fields (leave empty for the real service; set to a mock server for demos and tests). With the fields empty nothing changes.
